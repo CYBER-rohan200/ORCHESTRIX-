@@ -1,0 +1,19 @@
+.school .brand,.story .brand{font-size:17px;letter-spacing:-.055em;gap:6px}
+.school.compact .brand{font-size:0}
+#bell{position:relative}
+#bell.unread:after{content:'';position:absolute;right:4px;top:4px;width:9px;height:9px;background:#67f1dc;border-radius:50%;box-shadow:0 0 10px #42e2ed}
+#analytics h3{font-size:19px;font-weight:650;margin:4px 0 12px}
+#studentChart{width:100%;min-width:0;background:#121f34;border:1px solid #31435d;border-radius:10px;padding:9px;color:white;font-size:13px}
+#scores{margin:8px 0}
+.score{margin:11px 0;font-size:13px}
+.score>div{display:flex;justify-content:space-between;align-items:baseline}
+.score strong{font-size:18px;color:var(--c)}
+.score:nth-child(1){--c:#85e4ff}.score:nth-child(2){--c:#85f2c8}.score:nth-child(3){--c:#c4a5ff}
+.score meter{width:100%;height:20px;accent-color:var(--c)}
+.score meter::-webkit-meter-bar{background:#1c2940;border:0}
+.score meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#4667b6,var(--c));border-radius:9px;transition:width .32s}
+.score small,#chartInfo{font-size:12px;color:#adbfd6;line-height:1.6}
+#history p{white-space:pre-line}
+@media(max-width:850px){.school .brand,.story .brand{font-size:14px}}
+@media(max-width:420px){.story .brand{font-size:12px}.story .dock{gap:4px}.story .dock .solid,.story .dock .loginLink{padding:7px}.story .dock .emblem{width:16px;height:18px}}
+

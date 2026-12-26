@@ -1,0 +1,23 @@
+.launch{display:grid;grid-template-columns:1fr 1.09fr 1fr;gap:12px;margin-top:32px;width:min(100%,520px)}
+.launch a{--tone:111,222,255;position:relative;display:flex;flex-direction:column;align-items:start;gap:17px;padding:17px;border-radius:18px;border:1px solid rgba(var(--tone),.33);background:radial-gradient(170px circle at var(--x,0%) var(--y,0%),rgba(var(--tone),.16),transparent),linear-gradient(130deg,#101927ee,#080e19ee);font-size:clamp(13px,1.1vw,16px);font-weight:620;letter-spacing:-.025em;box-shadow:inset 0 1px #ffffff0a;transition:transform .22s,border-color .22s,box-shadow .22s}
+.launch a:nth-child(2){--tone:183,154,255}
+.launch a:nth-child(3){--tone:93,231,189}
+.launch i{color:rgb(var(--tone));font-size:19px}
+.launch a:after{content:"↗";position:absolute;right:16px;top:12px;color:rgb(var(--tone));font-size:17px;transition:translate .22s}
+.launch a:is(:hover,:focus-visible){transform:translateY(-4px);border-color:rgb(var(--tone));box-shadow:0 8px 32px rgba(var(--tone),.12)}
+.launch a:hover:after{translate:2px -2px}
+.school aside .brand:hover .emblem{transform:rotate(40deg)}
+.school .emblem{transition:transform .3s}
+.school #nav-hub i,.studio #coachPanel h2 i{color:#c3abff}
+.school #nav-users i{color:#78ebc6}
+.school #nav-hub.sidebar-active,.studio .jump a:first-child.active{background:#2b2245!important;color:#e4d9ff!important}
+.school #nav-users.sidebar-active{background:#113630!important;color:#acffe1!important}
+.school .quick button:hover{box-shadow:inset 0 0 0 1px #74dfff66,0 10px 30px #02061266}
+.school #records>div:hover{background:#15302f80}
+.school #records>div>div:first-child:before{border:1px solid #ffffff1c}
+#view-users #searchRoster{padding-left:16px!important}
+.studio #coachPanel{background:radial-gradient(ellipse at 100% 0,#30245199,transparent 65%),#0c1220!important}
+.studio .jump a.active{box-shadow:inset 0 -2px #86d5ff}
+@media(max-width:930px){.launch{gap:7px}.launch a{padding:13px 9px;font-size:13px}.launch a:after{right:10px}}
+@media(max-width:700px){.launch{margin-top:20px;max-width:440px}.launch a{gap:12px;font-size:clamp(11px,3.3vw,14px);padding:12px 8px}.launch i{font-size:16px}.launch a:after{top:7px}}
+@media(prefers-reduced-motion:reduce){.launch a:hover,.launch a:hover:after{transform:none;translate:none}}

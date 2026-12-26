@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Learning DNA AR - {{student_name}}</title>
+    <meta name="description" content="View {{student_name}}'s Learning DNA in Augmented Reality">
+    <meta property="og:title" content="Learning DNA AR - {{student_name}}">
+    <meta property="og:description" content="View {{student_name}}'s Learning DNA in Augmented Reality">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #0a0a0f; color: #fff; overflow: hidden; }
+        #canvas-container { width: 100vw; height: 100vh; position: relative; }
+        #ui-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 10; }
+        .info-panel { position: absolute; top: 20px; left: 20px; right: 20px; pointer-events: auto; z-index: 20; }
+        .archetype-badge { background: linear-gradient(135deg, {{archetype_color}}, {{archetype_secondary_color}}); padding: 12px 24px; border-radius: 50px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); }
+        .student-name { font-size: 24px; font-weight: 700; margin-top: 12px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .confidence-bar { position: absolute; top: 20px; right: 20px; pointer-events: auto; }
+        .confidence-container { background: rgba(10, 10, 15, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; min-width: 180px; }
+        .confidence-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .confidence-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+        .confidence-fill { height: 100%; background: linear-gradient(90deg, {{archetype_color}}, {{archetype_secondary_color}}); border-radius: 3px; transition: width 1s ease-out; }
+        .confidence-value { font-size: 14px; font-weight: 600; margin-top: 4px; text-align: right; }
+        .dimension-rings { position: absolute; bottom: 20px; left: 20px; right: 20px; pointer-events: auto; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .dimension-ring { width: 60px; height: 60px; position: relative; }
+        .dimension-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .dimension-ring circle.bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 4; }
+        .dimension-ring circle.fg { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1.5s ease-out; }
+        .dimension-label { position: absolute; bottom: -28px; left: 50%; transform: translateX(-50%); font-size: 10px; text-align: center; white-space: nowrap; color: #94a3b8; }
+        .ar-button { position: absolute; bottom: 20px; right: 20px; pointer-events: auto; z-index: 30; }
+        .btn-ar { background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; color: white; padding: 14px 28px; border-radius: 50px; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); transition: all 0.2s; }
+        .btn-ar:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(99, 102, 241, 0.6); }
+        .btn-ar:active { transform: translateY(0); }
+        .btn-ar:disabled { opacity: 0.5; cursor: not-allowed; }
+        .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 50; pointer-events: none; }
+        .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.1); border-top-color: #6366f1; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .strengths-growth { position: absolute; bottom: 120px; left: 20px; right: 20px; pointer-events: auto; display: flex; justify-content: space-between; }
+        .sg-panel { background: rgba(10, 10, 15, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; flex: 1; max-width: 200px; }
+        .sg-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .sg-title.strengths { color: #10b981; }
+        .sg-title.growth { color: #f59e0b; }
+        .sg-item { font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sg-item:last-child { border-bottom: none; }
+        @media (max-width: 768px) {
+            .strengths-growth { flex-direction: column; gap: 12px; bottom: 100px; }
+            .sg-panel { max-width: none; }
+            .dimension-rings { gap: 8px; }
+            .dimension-ring { width: 50px; height: 50px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="ui-overlay">
+        <div class="info-panel">
+            <div class="archetype-badge">
+                <span>🧬</span> {{archetype}}
+            </div>
+            <div class="student-name">{{student_name}}</div>
+        </div>
+
+        <div class="confidence-bar">
+            <div class="confidence-container">
+                <div class="confidence-label">Confidence Score</div>
+                <div class="confidence-track">
+                    <div class="confidence-fill" id="confidence-fill" style="width: 0%"></div>
+                </div>
+                <div class="confidence-value" id="confidence-value">{{confidence_percent}}%</div>
+            </div>
+        </div>
+
+        <div class="strengths-growth">
+            <div class="sg-panel">
+                <div class="sg-title strengths">✨ Strengths</div>
+                {{strengths_html}}
+            </div>
+            <div class="sg-panel">
+                <div class="sg-title growth">📈 Growth Areas</div>
+                {{growth_html}}
+            </div>
+        </div>
+
+        <div class="dimension-rings" id="dimension-rings"></div>
+
+        <div class="ar-button">
+            <button class="btn-ar" id="ar-button" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 3v12M3 12h18"/>
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+                <span>Enter AR</span>
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading Learning DNA...</p>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        {
+            import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+            import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+            import { ARButton } from 'three/addons/webxr/ARButton.js';
+        } from 'three/addons/controls/OrbitControls.js';
+
+        // Scene data from Python
+        const sceneData = {{scene_json}};
+
+        // Initialize
+        const container = document.getElementById('canvas-container');
+        const loading = document.getElementById('loading');
+        const arButton = document.getElementById('ar-button');
+        const confidenceFill = document.getElementById('confidence-fill');
+        const confidenceValue = document.getElementById('confidence-value');
+        const dimensionRings = document.getElementById('dimension-rings');
+
+        // Animate confidence
+        setTimeout(() => {
+            confidenceFill.style.width = '{{confidence_percent}}%';
+        }, 300);
+
+        // Create dimension rings
+        const dimensions = Object.keys(sceneData.objects.score_rings);
+        dimensions.forEach((dim, i) => {
+            const ring = sceneData.objects.score_rings[dim];
+            const color = ring.color;
+            const score = ring.score;
+            const circumference = 2 * Math.PI * 24;
+
+            const ringEl = document.createElement('div');
+            ringEl.className = 'dimension-ring';
+            ringEl.innerHTML = `
+                <svg viewBox="0 0 60 60">
+                    <circle class="bg" cx="30" cy="30" r="24"></circle>
+                    <circle class="fg" cx="30" cy="30" r="24"
+                            stroke="${color}"
+                            stroke-dasharray="${circumference}"
+                            stroke-dashoffset="${circumference * (1 - score)}"></circle>
+                </svg>
+                <div class="dimension-label">${ring.icon} ${ring.label.replace('\\n', ' ')}</div>
+            `;
+            dimensionRings.appendChild(ringEl);
+        });
+
+        // Three.js Scene Setup
+        let renderer, scene, camera, controls;
+        let dnaStrands = [], centralGeometry, particleSystem, scoreRings = [];
+        let animationId;
+
+        function init() {
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.xr.enabled = true;
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            container.appendChild(renderer.domElement);
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(sceneData.scene.background.color);
+            scene.fog = new THREE.FogExp2(sceneData.scene.background.color, 0.15);
+
+            // Camera
+            const cam = sceneData.scene.camera;
+            camera = new THREE.PerspectiveCamera(cam.fov, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(...cam.position);
+
+            // Controls
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 2;
+            controls.maxDistance = 15;
+
+            // Lights
+            sceneData.scene.lights.forEach(lightData => {
+                let light;
+                if (lightData.type === 'ambient') {
+                    light = new THREE.AmbientLight(lightData.color, lightData.intensity);
+                } else if (lightData.type === 'directional') {
+                    light = new THREE.DirectionalLight(lightData.color, lightData.intensity);
+                    light.position.set(...lightData.position);
+                    light.castShadow = true;
+                    light.shadow.mapSize.width = 2048;
+                    light.shadow.mapSize.height = 2048;
+                } else if (lightData.type === 'point') {
+                    light = new THREE.PointLight(lightData.color, lightData.intensity);
+                    light.position.set(...lightData.position);
+                }
+                scene.add(light);
+            });
+
+            // Create objects
+            createDNAStrands();
+            createCentralGeometry();
+            createParticles();
+            createScoreRings();
+            createLabels();
+
+            // Hide loading
+            loading.style.display = 'none';
+
+            // Enable AR button if supported
+            if ('xr' in navigator) {
+                navigator.xr.isSessionSupported('immersive-ar').then(supported => {
+                    if (supported) {
+                        arButton.disabled = false;
+                        arButton.textContent = 'Enter AR';
+                        arButton.onclick = () => enterAR();
+                    } else {
+                        arButton.textContent = 'AR Not Supported';
+                    }
+                });
+            } else {
+                arButton.textContent = 'AR Not Supported';
+            }
+
+            // Start render loop
+            animate();
+        }
+
+        function createDNAStrands() {
+            const strandData = sceneData.objects.dna_strands;
+            strandData.forEach((strand, strandIdx) => {
+                const group = new THREE.Group();
+                const color = new THREE.Color(strand.color);
+
+                // Create backbone curves
+                const curve1 = new THREE.CatmullRomCurve3(
+                    strand.segments.map(s => new THREE.Vector3(s.strand_1.x, s.strand_1.y, s.strand_1.z))
+                );
+                const curve2 = new THREE.CatmullRomCurve3(
+                    strand.segments.map(s => new THREE.Vector3(s.strand_2.x, s.strand_2.y, s.strand_2.z))
+                );
+
+                // Tube geometries for backbones
+                const tubeGeo1 = new THREE.TubeGeometry(curve1, 64, 0.03, 8, false);
+                const tubeGeo2 = new THREE.TubeGeometry(curve2, 64, 0.03, 8, false);
+
+                const tubeMat = new THREE.MeshPhysicalMaterial({
+                    color: color,
+                    metalness: 0.2,
+                    roughness: 0.3,
+                    clearcoat: 0.5,
+                    transparent: true,
+                    opacity: strand.opacity
+                });
+
+                const tube1 = new THREE.Mesh(tubeGeo1, tubeMat);
+                const tube2 = new THREE.Mesh(tubeGeo2, tubeMat);
+                group.add(tube1);
+                group.add(tube2);
+
+                // Base pairs
+                strand.base_pairs.forEach(bp => {
+                    const bpGeo = new THREE.CylinderGeometry(
+                        bp.scale * 0.05, bp.scale * 0.05, 1.2, 6
+                    );
+                    const bpMat = new THREE.MeshPhysicalMaterial({
+                        color: new THREE.Color(bp.color),
+                        emissive: new THREE.Color(bp.color),
+                        emissiveIntensity: 0.3 * bp.score,
+                        transparent: true,
+                        opacity: 0.7 + bp.score * 0.3
+                    });
+                    const bpMesh = new THREE.Mesh(bpGeo, bpMat);
+                    bpMesh.position.y = bp.height;
+                    bpMesh.rotation.z = Math.PI / 2;
+                    group.add(bpMesh);
+                    bpMesh.userData = { dimension: bp.dimension, score: bp.score };
+                });
+
+                scene.add(group);
+                dnaStrands.push({ group, strandIdx, basePairs: strand.base_pairs });
+            });
+        }
+
+        function createCentralGeometry() {
+            const geo = sceneData.objects.central_geometry;
+            const geometryConfig = geo.geometry;
+
+            let geometry;
+            const params = geometryConfig.params;
+            switch (geometryConfig.primitive) {
+                case 'torusKnot': geometry = new THREE.TorusKnotGeometry(params.radius, params.tube, params.tubularSegments, params.radialSegments); break;
+                case 'octahedron': geometry = new THREE.OctahedronGeometry(params.radius, params.detail); break;
+                case 'box': geometry = new THREE.BoxGeometry(params.width, params.height, params.depth); break;
+                case 'pyramid': geometry = new THREE.ConeGeometry(params.radius, params.height, params.radialSegments); break;
+                case 'sphere': geometry = new THREE.SphereGeometry(params.radius, params.widthSegments, params.heightSegments); break;
+                case 'icosahedron': geometry = new THREE.IcosahedronGeometry(params.radius, params.detail); break;
+                case 'cylinder': geometry = new THREE.CylinderGeometry(params.radiusTop, params.radiusBottom, params.height, params.radialSegments); break;
+                case 'torus': geometry = new THREE.TorusGeometry(params.radius, params.tube, params.radialSegments, params.tubularSegments); break;
+                case 'cone': geometry = new THREE.ConeGeometry(params.radius, params.height, params.radialSegments); break;
+                default: geometry = new THREE.IcosahedronGeometry(0.6, 1);
+            }
+
+            const material = new THREE.MeshPhysicalMaterial(geo.material);
+            centralGeometry = new THREE.Mesh(geometry, material);
+            centralGeometry.scale.set(...geo.scale);
+            centralGeometry.position.set(...geo.position);
+            centralGeometry.castShadow = true;
+            centralGeometry.receiveShadow = true;
+            scene.add(centralGeometry);
+        }
+
+        function createParticles() {
+            const p = sceneData.objects.particles;
+            const count = p.count;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            const sizes = new Float32Array(count);
+
+            const color = new THREE.Color(p.color);
+            const spread = p.spread;
+
+            for (let i = 0; i < count; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * spread * 2;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * spread;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * spread * 2;
+                colors[i * 3] = color.r;
+                colors[i * 3 + 1] = color.g;
+                colors[i * 3 + 2] = color.b;
+                sizes[i] = Math.random() * p.size + 0.01;
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.05,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6,
+                sizeAttenuation: true
+            });
+
+            particleSystem = new THREE.Points(geometry, material);
+            scene.add(particleSystem);
+        }
+
+        function createScoreRings() {
+            const ringData = sceneData.objects.score_rings;
+            ringData.forEach(ring => {
+                const geometry = new THREE.RingGeometry(ring.radius, ring.radius - ring.thickness, 64);
+                const material = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(ring.color),
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(...ring.position);
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.userData = { fillRatio: ring.fillRatio, dimension: ring.dimension };
+                scene.add(mesh);
+                scoreRings.push({ mesh, fillRatio: ring.fillRatio, currentFill: 0 });
+            });
+        }
+
+        function createLabels() {
+            // Labels handled in HTML overlay
+        }
+
+        function enterAR() {
+            renderer.xr.enabled = true;
+            const btn = ARButton.createButton(renderer, {
+                requiredFeatures: ['hit-test', 'local-floor'],
+                optionalFeatures: ['dom-overlay'],
+                domOverlay: { root: document.getElementById('ui-overlay') }
+            });
+            document.body.appendChild(btn);
+            btn.click();
+        }
+
+        let time = 0;
+        function animate() {
+            animationId = renderer.setAnimationLoop(render);
+        }
+
+        function render(timestamp) {
+            time = timestamp * 0.001;
+            const delta = 0.016;
+
+            // Update controls
+            controls.update();
+
+            // Animate DNA strands
+            dnaStrands.forEach((strand, idx) => {
+                strand.group.rotation.y += 0.0005 * (idx === 0 ? 1 : -1);
+                strand.group.children.forEach(child => {
+                    if (child.userData.dimension) {
+                        child.scale.y = 0.8 + Math.sin(time * 2 + child.userData.score * 5) * 0.1;
+                        child.material.emissiveIntensity = 0.3 * child.userData.score + Math.sin(time * 3) * 0.1;
+                    }
+                });
+            });
+
+            // Animate central geometry
+            if (centralGeometry) {
+                const anim = sceneData.animations.find(a => a.target === 'central_geometry');
+                if (anim) {
+                    switch (anim.type) {
+                        case 'rotation':
+                        case 'rotation_pulse':
+                            centralGeometry.rotation.y += anim.speed * delta * 60;
+                            if (anim.pulse_scale) {
+                                const pulse = 1 + (anim.pulse_scale - 1) * (0.5 + 0.5 * Math.sin(time * Math.PI / anim.pulse_duration));
+                                centralGeometry.scale.setScalar(centralGeometry.scale.x * pulse);
+                            }
+                            break;
+                        case 'emissive_pulse':
+                            const intensity = anim.min_intensity + (anim.max_intensity - anim.min_intensity) * (0.5 + 0.5 * Math.sin(time * 2 * Math.PI / anim.duration));
+                            centralGeometry.material.emissiveIntensity = intensity;
+                            break;
+                        case 'scale_pulse':
+                            const scale = anim.min_scale + (anim.max_scale - anim.min_scale) * (0.5 + 0.5 * Math.sin(time * 2 * Math.PI / anim.duration));
+                            centralGeometry.scale.setScalar(scale);
+                            break;
+                        case 'orbit':
+                            centralGeometry.position.x = Math.cos(time * anim.speed) * anim.radius;
+                            centralGeometry.position.z = Math.sin(time * anim.speed) * anim.radius;
+                            break;
+                    }
+                }
+            }
+
+            // Animate score rings
+            scoreRings.forEach((ring, i) => {
+                if (ring.currentFill < ring.fillRatio) {
+                    ring.currentFill += delta * 0.5;
+                    ring.currentFill = Math.min(ring.currentFill, ring.fillRatio);
+                }
+                // Update ring geometry to show fill
+                const progress = ring.currentFill;
+                ring.mesh.scale.setScalar(0.5 + progress * 0.5);
+                ring.mesh.material.opacity = 0.2 + progress * 0.6;
+            });
+
+            // Animate particles
+            if (particleSystem) {
+                const positions = particleSystem.geometry.attributes.position.array;
+                for (let i = 0; i < positions.length; i += 3) {
+                    positions[i + 1] += Math.sin(time * 0.5 + i * 0.01) * 0.0005;
+                    if (positions[i + 1] > 2) positions[i + 1] = -2;
+                }
+                particleSystem.geometry.attributes.position.needsUpdate = true;
+                particleSystem.rotation.y += 0.0001;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

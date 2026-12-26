@@ -1,0 +1,151 @@
+/* Lumora — twilight */
+:root{--edge:#ffffff17;--ink:#f8f7ff;--quiet:#abb0cd;--mint:#bcb2ff;--panel:#191b30;--accent:#b9acff;--line:1px solid var(--edge)}
+body.school,body.studio,body.landing{background:radial-gradient(ellipse at 65% 0,#23204066,transparent 60%),#101120!important;color:var(--ink)!important}
+body :is(.text-slate-400,.text-gray-400,.hubInfo){color:var(--quiet)}
+button,a,input,select,textarea{touch-action:manipulation}
+button,a{transition:background .18s,box-shadow .18s,transform .18s}
+:focus-visible{outline:3px solid #c8baff!important;outline-offset:3px}
+body :is(.btn-primary,.action.primary,.btn:not(:disabled),.cta){background:linear-gradient(112deg,#7153e4,#785cd9)!important;box-shadow:inset 0 1px #ffffff42,0 5px 17px #100e2530;border:0}
+body :is(.hubField,.field,.input-field){background:#101224!important;border-color:#353750!important;color:#f2f1ff;font-size:14px}
+body :is(.hubField,.field,.input-field)::placeholder{color:#9296b3}
+.emblem{background:linear-gradient(145deg,#ffe4bc,#c3a4ff 53%,#8b7aff);transform:rotate(12deg)}
+.brand{letter-spacing:-1.2px}
+body.landing{background:linear-gradient(90deg,#101129cf,#14162b30 58%,#121329b0),url('/static/ridge.svg?v=3') 76% center/cover!important}
+.landing .sky,.banner .sky{display:none}
+.landing:before{background:linear-gradient(0deg,#0d1029a1,transparent 48%)}
+.intro h1{margin-top:auto;text-shadow:0 6px 40px #17173352}
+.intro h1 span{color:#ffdbbd}
+.intro p{margin-bottom:auto;color:#f4edff;text-shadow:0 1px 6px #191831}
+.landing .glass{background:#16172ceb;box-shadow:0 25px 100px #09061c70}
+.landing .glass button.border-indigo-500{color:#ccbbff;border-color:#b99fff}
+.school aside.glass-card{width:228px;position:sticky;top:0;height:100dvh;overflow:auto;background:#141526!important;border-width:0 1px 0 0!important}
+.school aside>div{padding:24px 18px}
+aside .brand{margin-left:9px}
+.school .sidebar-item,.tools button,aside button{font-weight:500;color:var(--quiet);font-size:14px}
+.school .sidebar-active{background:#342d5c!important;color:#e2d8ff!important;box-shadow:inset 0 0 0 1px #b9aaff1c}
+.sidebar-item i,.tools i{width:20px;text-align:center;color:#aca1dd}
+.tools{border-top:var(--line);margin-top:26px;padding-top:24px}
+.tools p,.today{color:#aaa2d9;font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;margin:0 0 10px}
+.tools p{padding-left:12px}
+.tools button{display:flex;gap:12px;align-items:center;padding:12px;width:100%;border-radius:12px}
+.tools button:hover{background:#ffffff0a;color:white}
+.school main{padding:28px clamp(22px,3vw,52px);max-width:1400px}
+.school main>header{margin-bottom:24px;gap:10px}
+#viewTitle{font-weight:800;letter-spacing:-.045em}
+.today{margin-bottom:5px}
+#userProfile{background:#191b30!important;padding:6px 14px 6px 7px;gap:9px}
+#userInitial{background:linear-gradient(135deg,#ffceab,#baaaff);color:#231a40}
+.banner{background:linear-gradient(90deg,#211d48 0%,#292052ee 21%,transparent 66%),url('/static/ridge.svg?v=3') center/100% 100%;padding:clamp(22px,3vw,40px);box-shadow:0 12px 35px #09092030}
+.banner h2{font-size:clamp(29px,3.4vw,48px);margin:12px 0 21px}
+.eyebrow{color:#ffdbb1}
+body.school .banner .cta{background:#f8f5ff!important;color:#231d42!important;padding:11px 17px!important}
+.school main .glass-card,.quick button,body.studio .hubCard{background:var(--panel)!important;border:var(--line)!important}
+#view-dashboard .glass-card{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px}
+#view-dashboard .glass-card>div{grid-row:span 2;margin:0}
+#view-dashboard .glass-card p{font-size:26px;margin:0;line-height:1.2;font-variant-numeric:tabular-nums}
+#view-dashboard .glass-card h3{color:#bfc2dd}
+.quick button{position:relative;padding:20px 38px 20px 78px;display:flex;flex-direction:column;justify-content:center}
+.quick button:after{content:'↗';position:absolute;right:17px;top:16px;color:#aaa4c8}
+.quick i,#records>div>div:first-child:before{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#332d58;color:#c7afff}
+.quick button:nth-child(2) i,#records>div:nth-child(3n+2)>div:first-child:before{background:#183c40;color:#72dfcc}
+.quick button:nth-child(3) i,#records>div:nth-child(3n)>div:first-child:before{background:#233554;color:#89cafa}
+.quick button:nth-child(4) i{background:#442f39;color:#ffb994}
+.quick b{font-size:15px;margin:0 0 4px}
+.quick small{color:var(--quiet);font-size:13px}
+.quick button:hover,.studio #kiosk button:hover{border-color:#a392ef88!important;box-shadow:0 10px 22px #090a1b42}
+#records>div{padding:17px 20px;transition:background .18s;border-color:var(--edge)}
+#records>div:hover{background:#ffffff06}
+#records>div>div:first-child{position:relative;padding-left:55px;flex:1 1 200px}
+#records>div>div:first-child:before{content:attr(data-initials);left:0;width:39px;height:39px;border-radius:50%;font-size:13px;font-weight:700}
+#records .action.primary,#academicTabs button[aria-pressed=true]{background:#352f5c!important;color:#d5caff!important;box-shadow:none}
+.school .action:not(.primary){background:#22243b;border:var(--line);border-radius:10px}
+body #academic,body #academic header,body #editor,body #deleteAcademic{background:#191a30;border-color:#41415c;box-shadow:0 25px 90px #08091866}
+body #academic header{box-shadow:none}
+body #academicForm,body #academicTabs button{background:#23253d;border-color:#3c3e59}
+body dialog::backdrop{backdrop-filter:blur(7px)}
+body.studio{padding:0 16px 76px!important}
+.studio>div.mx-auto{max-width:1080px}
+.jump{display:flex;position:sticky;top:0;z-index:10;padding:9px 0;background:#101120f7;border-bottom:var(--line);gap:4px}
+.jump a{flex:auto;text-align:center;padding:10px 4px;font-size:14px;font-weight:600;color:var(--quiet);border-radius:10px}
+.jump a:hover,.jump a.active{color:#e1d6ff;background:#322b55}
+.studio .hubCard{scroll-margin-top:72px;padding:clamp(16px,2.5vw,28px)}
+.studio .hubCard :is(h2,h3){font-size:20px;font-weight:700;margin-bottom:6px}
+.studio .hubCard :is(h2,h3) i{color:#b6a2ff;margin-right:9px}
+#coachPanel{background:radial-gradient(ellipse at top right,#39326088,transparent 65%),var(--panel)!important}
+#coachForm{background:#101224;border:1px solid #484564;border-radius:16px;padding:8px;flex-wrap:nowrap;align-items:end}
+#coachForm:focus-within{border-color:#b19aff;box-shadow:0 0 0 3px #9678fe19}
+#aiInput{resize:vertical;border:0!important;outline:none!important;min-height:72px}
+.studio .chip{background:#272940;border:var(--line);color:#deddf4;min-height:36px}
+.studio .chip:hover{background:#393454}
+#coachTurns article{border-color:#ffffff1a}
+#coachTurns .answerText,#actionOutput:not(:empty),#discoveryResult:not(.hidden){padding:16px;border-radius:14px;background:#101324;line-height:1.7}
+#reportPanel h2{margin-bottom:16px}
+#reportPanel button{flex:auto;min-height:44px}
+#reportPanel #btnAlert{color:#ffc7a8;background:#422e37}
+#reportPanel #btnPdf{color:#90ecd3;background:#193a39}
+#discoveryPanel h3 small{font-size:12px;letter-spacing:0;color:#c3b4ff;white-space:nowrap}
+#discoveryOptions :is(button,label){border-radius:12px;cursor:pointer;accent-color:#aa90ff}
+#discoveryOptions :is(button,label):hover,#discoveryOptions label:has(:checked){background:#342b5b}
+#kiosk .grid{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
+#kiosk button.glass-card{background:#22243b!important;border-radius:14px;align-items:start;text-align:left}
+#kiosk #btnKioskComplete{order:5}
+#btnKioskPreview{order:1}#btnKioskWhatsApp{order:2}#btnKioskLogs{order:3}
+body #consolePanel{background:#10111ff7;border-color:#393b56;backdrop-filter:blur(15px)}
+#lastEvent{color:#9cdccf;font-size:12px}
+#logs{background:#0d0e19;margin-top:10px}
+#view-hub{height:calc(100dvh - 158px);min-height:360px}
+@media(max-width:1050px){
+.quick button{padding:17px}.quick i{position:static;transform:none;margin-bottom:12px}
+#view-dashboard .glass-card{display:block;padding:14px}
+#view-dashboard .glass-card>div{margin-bottom:8px}
+}
+@media(max-width:850px){
+body.school{flex-direction:column}
+.school aside.glass-card{position:relative;width:100%!important;height:auto;overflow:visible;z-index:5;border-width:0 0 1px!important}
+.school aside>div:first-child{display:flex;align-items:center;gap:20px;padding:12px 16px!important}
+.school aside>div:first-child>div{margin:0!important}
+aside .brand{font-size:21px;margin:0}.emblem{width:28px;height:28px}
+.school aside nav{display:flex;align-items:center;gap:5px}
+.school aside nav a{margin:0!important;padding:10px!important;font-size:13px;gap:6px}
+.school aside>div:last-child{position:absolute;right:0;top:6px;border:0}
+.tools{display:none}
+.school main{width:100%;overflow:visible}
+#view-hub{height:calc(100dvh - 200px)}
+}
+@media(max-width:760px){
+body.landing{background:linear-gradient(#11132e94,#14162b55),url('/static/ridge.svg?v=3') 74% top/auto 440px no-repeat,#141526!important}
+.intro h1{margin-top:24px}.intro p{font-size:14px}
+.school aside>div:first-child{display:block}
+.school aside nav{margin-top:10px;flex-wrap:nowrap}
+.school aside nav a{justify-content:center;flex:1;white-space:nowrap;font-size:12px;padding:9px 2px!important}
+.school aside>div:last-child{top:1px}
+#view-hub{height:calc(100dvh - 188px)}
+main:has(#view-hub:not(.hidden)) :is(.today,#viewSubtitle){display:none}
+#viewTitle{font-size:24px}
+.quick{grid-template-columns:1fr 1fr}
+.banner{background-size:100% 100%,auto 100%;background-position:70% center}
+.quick button{padding:14px}.quick b{font-size:14px}
+}
+@media(max-width:540px){
+body.studio{padding:0 8px 66px!important}
+.jump a{font-size:12px}.picker label{display:none}
+#studentSelect{max-width:100%;width:0}
+#view-dashboard .glass-card{padding:10px}
+#view-dashboard .glass-card h3{min-height:0;font-size:12px}
+#view-dashboard .glass-card p{font-size:23px}
+#view-dashboard .glass-card .p-3{padding:7px}
+#view-dashboard .glass-card i{font-size:16px}
+#records>div{padding:14px}
+#records .action{font-size:13px;padding:9px!important}
+.banner{background-position:68% center}.banner h2{font-size:26px}
+.quick small{font-size:12px}
+#view-users #newStudent{flex:auto}
+#kiosk .grid{grid-template-columns:1fr 1fr;gap:8px}
+#kiosk button.glass-card{padding:12px;font-size:13px;min-width:0}
+}
+.studio .picker{position:sticky;top:57px;background:#101120;z-index:9;padding:8px 0;margin-top:0!important}
+.studio .hubCard{scroll-margin-top:132px}
+@media(max-height:490px){.studio .picker{position:static}.studio .hubCard{scroll-margin-top:70px}}
+@media(max-width:380px){.school nav a i{display:none}.quick{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+

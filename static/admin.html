@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORCHESTRIX | School workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+        body { background-color: #0f172a; color: #f1f5f9; font-family: 'Outfit', sans-serif; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-item:hover { background: rgba(99, 102, 241, 0.1); border-left: 4px solid #6366f1; }
+        .sidebar-active { background: rgba(99, 102, 241, 0.15); border-left: 4px solid #6366f1; color: #818cf8; }
+    </style>
+    <script>
+        // AUTH GUARD
+        const token = localStorage.getItem('admin_token');
+        if (!token) {
+            if (location.hash) sessionStorage.setItem('tool',location.hash);
+            window.location.replace("/static/login.html");
+        }
+    </script>
+<link rel="stylesheet" href="/static/lumora.css?v=1">
+<link rel="stylesheet" href="/static/atelier.css?v=2">
+<link rel="stylesheet" href="/static/nova.css"><link rel="stylesheet" href="/static/shortcuts.css"><link rel="stylesheet" href="/static/orbit.css"><link rel="stylesheet" href="/static/brand.css"><link rel="stylesheet" href="/static/fluid.css"></head>
+<body class="school min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-card border-r border-slate-700/50 flex flex-col">
+        <div class="p-6">
+<div class="mb-8"><a class="brand" href="/" title="ORCHESTRIX home" aria-label="ORCHESTRIX home"><span class="emblem"></span>ORCHESTRIX</a></div>            <nav aria-label="Workspace" class="space-y-1">
+                <a href="#dashboard" onclick="if(location.hash===this.hash)switchView('dashboard')" id="nav-dashboard" class="sidebar-active sidebar-item flex items-center gap-3 p-3 rounded-r-lg transition-all">
+                    <i class="fas fa-chart-line w-5"></i> Dashboard
+                </a>
+                <a href="#hub" onclick="if(location.hash===this.hash)switchView('hub')" id="nav-hub" class="sidebar-item flex items-center gap-3 p-3 rounded-r-lg transition-all text-slate-400 hover:text-white">
+                    <i class="fas fa-wand-magic-sparkles w-5"></i> Agentic Hub
+                </a>
+                <a href="#users" onclick="if(location.hash===this.hash)switchView('users')" id="nav-users" class="sidebar-item flex items-center gap-3 p-3 rounded-r-lg transition-all text-slate-400 hover:text-white">
+                    <i class="fas fa-users w-5"></i> Directory
+                </a>
+            </nav>
+            <div class="tools"><p class="eyebrow">Tools</p>
+            <button onclick="openWorkspace('coachPanel')"><i class="fas fa-comment-dots"></i> AI Coach</button>
+            <button onclick="openWorkspace('reportPanel')"><i class="fas fa-chart-bar"></i> Reports & alerts</button>
+            <button onclick="openWorkspace('discoveryPanel')"><i class="fas fa-list-check"></i> Discovery test</button>
+            <button onclick="openWorkspace('kiosk')"><i class="fas fa-desktop"></i> Kiosk</button></div>
+        </div>
+
+        <div class="mt-auto p-6 border-t border-slate-700/50">
+            <button id="collapse" aria-label="Toggle sidebar" aria-expanded="true" style="margin-bottom:16px">« Collapse</button><button onclick="logout()" class="flex items-center gap-3 text-red-400 hover:text-red-300 transition-colors">
+                <i class="fas fa-sign-out-alt"></i> Sign out
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-8 relative">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 id="viewTitle" class="text-3xl font-bold">Overview</h2>
+                <p id="viewSubtitle" class="text-slate-400">Your school at a glance.</p>
+            </div>
+            <button id="bell" class="mini" aria-label="Session notifications" title="Session notifications"><i class="fas fa-bell"></i></button><button id="searchTools" title="Find a tool (Ctrl K)" aria-label="Find a tool"><i class="fas fa-search"></i> Find a tool &nbsp; ⌘ K</button><details id="userProfile">
+                <summary>
+                    <span id="userInitial" aria-hidden="true">✦</span>
+                    <span class="identity"><strong id="displayName">Account</strong><small id="accountRole"></small></span>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <div class="accountMenu">
+                    <span id="userEmail"></span>
+                    <button type="button" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sign out</button>
+                </div>
+            </details>
+            <style>
+                .school #userProfile{position:relative;z-index:30;display:block;padding:0;border-radius:18px;background:linear-gradient(115deg,#30294b,#1c1e36)!important;border:1px solid #51496e!important;box-shadow:0 5px 18px #07081733}
+                #userProfile summary{display:flex;align-items:center;gap:11px;padding:7px 14px 7px 8px;list-style:none;cursor:pointer;border-radius:inherit}
+                #userProfile summary::-webkit-details-marker{display:none}
+                .school #userProfile:is(:hover,[open]){border-color:#a497ed!important}
+                #userProfile #userInitial{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;font-weight:800;box-shadow:inset 0 1px #ffffff70}
+                .identity{min-width:72px;line-height:1.3}
+                #displayName{display:block;font-size:15px;max-width:16ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                #accountRole{display:block;color:#c1b6ee;font-size:12px;text-transform:capitalize}
+                #userProfile summary i{font-size:11px;color:#c8bce8;transition:transform .2s}
+                #userProfile[open] summary i{transform:rotate(180deg)}
+                .accountMenu{position:absolute;top:calc(100% + 8px);right:0;width:min(245px,85vw);padding:14px;background:#202139;border:1px solid #484465;border-radius:16px;box-shadow:0 14px 38px #06071988;font-size:14px}
+                #userProfile #userEmail{display:block;max-width:none;overflow-wrap:anywhere;color:#d8d5ee}
+                .accountMenu button{display:flex;align-items:center;gap:10px;color:#ffb5bf;border-top:1px solid #ffffff20;width:100%;margin-top:12px;padding-top:12px}
+                @media(max-width:655px){
+                    .school main>header>div:first-child{flex:1;min-width:0}
+                    #userProfile summary{padding:5px;gap:6px}
+                    .identity{min-width:0}#displayName{max-width:9ch;font-size:13px}
+                    #userProfile summary i{margin-right:4px}
+                    #userProfile #userInitial{width:30px;height:34px}
+                }
+            </style>
+        </header>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="view-dashboard" class="admin-view">
+            <section class="banner">
+        <canvas id="orb" aria-hidden="true"></canvas>
+        <div class="eyebrow"><span id="daystamp"></span></div>
+        <h2><span id="welcome">Welcome back</span><span id="who"></span></h2>
+        <button class="cta" onclick="openWorkspace('coachPanel')">Open AI Coach &nbsp; ↗</button> <button class="ghost" onclick="switchView('users')">View directory</button>
+        </section>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-indigo-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-indigo-500/10 rounded-lg text-indigo-400">
+                            <i class="fas fa-user-check text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-400 text-sm font-medium">Admins</h3>
+                    <p class="text-2xl font-bold mt-1" id="statAdmins">--</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-emerald-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-emerald-500/10 rounded-lg text-emerald-400">
+                            <i class="fas fa-graduation-cap text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-400 text-sm font-medium">Students</h3>
+                    <p class="text-2xl font-bold mt-1" id="statStudents">--</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-purple-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-purple-500/10 rounded-lg text-purple-400">
+                            <i class="fas fa-user-minus text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-400 text-sm font-medium">Removed</h3>
+                    <p class="text-2xl font-bold mt-1" id="statRemoved">--</p>
+                </div>
+            </div>
+        <div id="pulse"><span id="ratioText">Loading account totals…</span><progress id="ratio" aria-label="Active student accounts"></progress></div><div id="overviewGrid"><section id="fleet"></section><section id="analytics"></section></div><h3 class="text-lg font-semibold">Quick actions</h3>
+       <div class="quick">
+        <button onclick="switchView('users')"><i class="fas fa-users"></i><b>Student records</b><small>Manage profiles, marks and attendance</small></button>
+        <button onclick="openWorkspace('discoveryPanel')"><i class="fas fa-list-check"></i><b>Discovery kiosk</b><small>Run a subject test and create a certificate</small></button>
+        <button onclick="openWorkspace('reportPanel')"><i class="fas fa-chart-bar"></i><b>Performance reports</b><small>Download a student performance PDF</small></button>
+        <button onclick="openWorkspace('reportPanel')"><i class="fas fa-bell"></i><b>Attendance and alerts</b><small>Check recent days and review warnings</small></button>
+       </div><details id="activity" open><summary>Recent Hub activity</summary><div id="recent"></div></details></div>
+
+        <section id="view-users" class="admin-view hidden">
+            <div class="flex flex-wrap gap-3 items-center justify-between mb-5">
+                <div class="flex flex-wrap gap-2 items-center">
+                    <div id="groups"><button data-scope="student">Students</button><button data-scope="removed">Removed</button><button data-scope="other">Admins & parents</button></div>
+                    <select hidden id="scope" class="field" aria-label="Show accounts">
+                        <option value="student">Students</option>
+                        <option value="removed">Removed students</option>
+                        <option value="other">Parents &amp; admins</option>
+                    </select>
+                    <button id="reloadRoster" class="action" aria-label="Refresh roster" title="Refresh roster"><i class="fas fa-rotate"></i></button>
+                </div>
+                <button id="newStudent" class="action primary"><i class="fas fa-user-plus mr-2"></i>Add student</button>
+            </div>
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="p-4 flex items-center gap-3">
+                    <input type="search" id="searchRoster" list="matches" aria-label="Search accounts" placeholder="Search name, ID, school or email" class="field min-w-0 flex-1">
+                    <button class="mini" id="resetPeople" title="Clear search and filters" aria-label="Clear search and filters">×</button><span aria-live="polite" id="resultCount" class="text-sm text-slate-400"></span>
+                </div>
+                <p id="notice" role="status" class="px-5 text-sm text-emerald-300 empty:hidden pb-3"></p>
+                <datalist id="matches"></datalist><div id="filterRow"><label>Sort <select id="order"><option value="">Default</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="id">ID</option></select></label>
+            <label>School <select id="campus"><option value="">All</option></select></label>
+            <button id="density" class="mini" aria-pressed="false">List view</button></div>
+            <div id="records" class="divide-y divide-slate-700/60 border-t border-slate-700/60"></div>
+            </div>
+        </section>
+        <dialog id="academic" aria-labelledby="academicTitle">
+            <header>
+                <div class="min-w-0">
+                    <h2 id="academicTitle" class="text-xl font-bold break-words"></h2>
+                    <p id="academicMeta" class="text-sm text-slate-400"></p>
+                </div>
+                <button type="button" class="action" id="closeAcademic">Close</button>
+            </header>
+            <div class="px-5 pb-5">
+                <div id="academicTabs" class="grid grid-cols-3 gap-2">
+                    <button data-panel="marks">Marks<strong id="meanScore">—</strong></button>
+                    <button data-panel="attendance">Attendance<strong id="attendanceRate">—</strong></button>
+                    <button data-panel="contact">Profile<strong>Details</strong></button>
+                </div>
+                <p id="academicNotice" role="status" class="text-sm mt-3 empty:hidden"></p>
+                <div id="academicBody" hidden>
+                    <form id="academicForm" class="mt-4">
+                        <fieldset id="academicFields">
+                            <div id="contactFields" class="formLine">
+                                <label>Full name<input id="fullName" maxlength="120" autocomplete="off" class="field"></label>
+                                <label>Phone<input id="profilePhone" type="tel" maxlength="30" autocomplete="off" class="field"></label>
+                            </div>
+                            <div id="entryFields" class="formLine">
+                                <label id="subjectLabel">Subject<input id="markSubject" maxlength="100" required class="field"></label>
+                                <label id="scoreLabel">Mark / 100<input id="markScore" type="number" min="0" max="100" step="1" required class="field"></label>
+                                <label>Date<input type="date" id="entryDate" required class="field"></label>
+                                <label id="statusLabel">Status<select class="field" id="dayStatus" required>
+                                    <option value="">Choose status</option>
+                                    <option value="PRESENT">Present</option><option value="LATE">Late</option><option value="ABSENT">Absent</option>
+                                </select></label>
+                            </div>
+                            <p id="academicError" role="alert" class="mt-3 text-sm text-rose-300 empty:hidden"></p>
+                            <div class="flex flex-wrap justify-end mt-3 gap-2">
+                                <button id="cancelEntry" class="action" type="button">Cancel</button>
+                                <button id="submitEntry" class="action primary"></button>
+                            </div>
+                        </fieldset>
+                    </form>
+                    <p id="academicSummary" class="mt-5 mb-2 text-sm text-slate-400"></p>
+                    <div id="academicHistory"></div>
+                </div>
+            </div>
+        </dialog>
+        <dialog id="deleteAcademic" aria-labelledby="deleteTitle" class="p-5">
+            <h3 id="deleteTitle" class="text-lg font-semibold">Delete entry?</h3>
+            <p id="deleteInfo" class="my-4 break-words"></p>
+            <div class="flex justify-end gap-2">
+                <button class="action" id="keepEntry" autofocus>Cancel</button>
+                <button class="action danger" id="confirmDelete">Delete permanently</button>
+            </div>
+        </dialog>
+        <style>
+            #academic,#deleteAcademic {background:#111c31;color:#f1f5f9;margin:auto;width:min(660px,96vw);max-height:93dvh;overflow:auto;border:1px solid #354661;border-radius:18px;color-scheme:dark}
+            #deleteAcademic {width:min(400px,92vw)}
+            #academic::backdrop,#deleteAcademic::backdrop {background:#020617bd;backdrop-filter:blur(3px)}
+            #academic header {display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111c31;position:sticky;top:0;padding:18px 20px;z-index:1;margin:0!important}
+            #academicTabs button {text-align:left;font-size:14px;background:#1c2940;border:1px solid #354661;padding:12px;border-radius:12px;color:#cbd5e1}
+            #academicTabs strong {display:block;font-size:19px;color:white}
+            #academicTabs button[aria-pressed=true] {background:#312e68;border-color:#818cf8}
+            #academicForm {background:#1c2940;border-radius:12px;padding:14px}
+            #academic .formLine:not([hidden]) {display:flex;gap:10px;flex-wrap:wrap}
+            #academic label {flex:1 1 114px;min-width:0;color:#cbd5e1;font-size:14px}
+            #academic #subjectLabel {flex:2 1 145px}
+            #academic label:has(input[type=date]) {flex-basis:155px}
+            #academic .field {display:block;width:100%;margin-top:5px;min-width:0}
+            #academicHistory>div {display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #2c3b53;padding:12px 0;overflow-wrap:anywhere}
+            #academicHistory .action {padding:6px 10px}
+            #academicHistory .description {flex:1 1 145px;min-width:0}
+            #academicHistory small {display:block;color:#94a3b8;font-size:13px}
+            @media(max-width:470px){#academicTabs button {font-size:12px;padding:8px 4px;text-align:center} #academicTabs strong {font-size:16px}}
+        </style>
+
+        <dialog id="editor" aria-labelledby="editorTitle" class="rounded-2xl text-slate-100 bg-slate-800 border border-slate-600 p-6 w-[min(420px,92vw)]">
+            <form id="studentForm" class="space-y-5">
+                <h3 id="editorTitle" class="text-xl font-bold"></h3>
+                <fieldset id="studentFields" class="space-y-4">
+                    <label class="block">Student username
+                        <input id="studentName" required maxlength="100" autocomplete="off" class="field w-full mt-1">
+                    </label>
+                    <label class="block">Email <span class="text-slate-400">(optional)</span>
+                        <input type="email" id="studentEmail" autocomplete="off" class="field w-full mt-1">
+                    </label>
+                    <label class="block">School ID
+                        <input type="number" min="1" max="2147483647" id="studentSchool" required class="field w-full mt-1">
+                    </label>
+                </fieldset>
+                <p id="confirmation" class="text-slate-300 break-words empty:hidden"></p>
+                <p id="formError" role="alert" class="text-rose-300 text-sm empty:hidden"></p>
+                <div class="flex justify-end gap-3">
+                    <button type="button" class="action" id="cancelEdit">Cancel</button>
+                    <button type="submit" class="action primary" id="saveStudent">Save</button>
+                </div>
+            </form>
+        </dialog>
+        <style>
+            .field,.action {background:#111c31;color:#e2e8f0;border:1px solid #354661;border-radius:10px;padding:10px 13px;font-size:14px}
+            .action {font-weight:600;white-space:nowrap}
+            .action:hover {background:#293956}
+            .action.primary {background:#4f46e5;color:white;border-color:transparent}
+            .action.primary:hover {background:#4338ca}
+            .action.danger {color:#fda4af}
+            #saveStudent.danger {background:#be123c;color:white}
+            .action:disabled {opacity:.55;cursor:wait}
+            .field:focus-visible,.action:focus-visible {outline:2px solid #818cf8}
+            #editor::backdrop {background:#020617bb;backdrop-filter:blur(3px)}
+            #editor {margin:auto}
+            @media(max-width:950px) {
+                main {min-width:0;padding:20px!important}
+                aside {width:195px!important;flex-shrink:0}
+                aside>div {padding:14px!important}
+                header {flex-wrap:wrap;gap:12px;margin-bottom:22px!important}
+                #userEmail {max-width:145px;overflow:hidden;text-overflow:ellipsis}
+            }
+            @media(max-width:655px) {
+                body {flex-direction:column}
+                aside {width:100%!important}
+                aside nav {display:flex;flex-wrap:wrap;font-size:13px}
+                aside nav a {padding:7px!important;gap:5px!important}
+                aside>div:first-child>div {margin-bottom:10px!important}
+                aside>div:last-child {position:absolute;right:0;top:8px;font-size:12px}
+                main {padding:14px!important}
+            }
+        </style>
+        <!-- AGENTIC HUB VIEW (EMBEDDED) -->
+        <div id="view-hub" class="admin-view hidden h-[calc(100dvh-160px)] min-h-[500px]">
+            <iframe src="/static/index.html?v=fluid" title="Agentic Hub" class="w-full h-full rounded-2xl border border-slate-700/50 shadow-2xl" frameborder="0"></iframe>
+        </div>
+    </main><script src="/static/people.js?v=family"></script>
+    <script src="/static/academics.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = "https://rjxsujgdbbwvgyredpqb.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_pNEJGUC8G3yZrC0Z2UKnUA_QAyQO3oj";
+        const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const API_BASE = window.location.origin;
+
+        async function logout() {
+            try {
+                // 1. Sign out of Supabase
+                await supabaseClient.auth.signOut();
+                // 2. Clear our local tokens
+                localStorage.removeItem('admin_token');
+                // 3. Go back to login
+                window.location.replace("/static/login.html");
+            } catch (err) {
+                console.error("Logout error:", err);
+                localStorage.removeItem('admin_token');
+                window.location.replace("/static/login.html");
+            }
+        }
+
+        const profileButton = document.getElementById('userProfile');
+        document.addEventListener('click', e => {
+            if (!profileButton.contains(e.target)) profileButton.open = false;
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && profileButton.open) {
+                profileButton.open = false;
+                profileButton.querySelector('summary').focus();
+            }
+        });
+        async function initDashboard() {
+            const token = localStorage.getItem('admin_token');
+
+            // Set user profile info
+            try {
+                const res = await fetch(`${API_BASE}/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const user = await res.json();
+                    const name = (user.username?.trim() || user.email || 'Account').split('@')[0];
+                    document.getElementById('displayName').textContent = name;
+                    document.getElementById('accountRole').textContent = (user.role || '').toLowerCase();
+                    document.getElementById('userEmail').textContent = user.email || name;
+                    document.getElementById('userInitial').textContent = name.charAt(0).toUpperCase();
+                } else {
+                    logout();
+                }
+            } catch (e) { console.error("Profile load failed", e); }
+
+            // Initial data fetch
+            fetchUsers();
+        }
+
+        function switchView(viewName) {
+            if(location.hash!=='#'+viewName) history.replaceState(null,'','#'+viewName);
+            window.scrollTo(0,0);
+            const views = document.querySelectorAll('.admin-view');
+            views.forEach(v => v.classList.add('hidden'));
+
+            const navs = document.querySelectorAll('.sidebar-item');
+            navs.forEach(n => {
+                n.removeAttribute('aria-current');n.classList.remove('sidebar-active');
+                n.classList.add('text-slate-400');
+            });
+
+            const selectedView = document.getElementById(`view-${viewName}`);
+            if (selectedView) selectedView.classList.remove('hidden');
+
+            const selectedNav = document.getElementById(`nav-${viewName}`);
+            if (selectedNav) {
+                selectedNav.setAttribute('aria-current','page');selectedNav.classList.add('sidebar-active');
+                selectedNav.classList.remove('text-slate-400');
+            }
+
+            // Update titles
+            const titleMap = {
+                'dashboard': ['Overview', "Your school at a glance."],
+                'hub': ['Agentic Hub', 'Coach, assessments and performance reports.'],
+                'users': ['People directory', 'Manage student profiles, marks and attendance.']
+            };
+
+            if (titleMap[viewName]) {
+                document.getElementById('viewTitle').textContent = titleMap[viewName][0];
+                document.getElementById('viewSubtitle').textContent = titleMap[viewName][1];
+            }
+        }
+
+        initDashboard();
+    </script>
+<script src="/static/workspace.js?v=2"></script>
+<dialog id="palette" aria-label="Find a tool">
+  <form method="dialog"><button aria-label="Close">Close ×</button></form>
+  <input id="commandQuery" autofocus placeholder="Find a tool…" aria-label="Find a tool"><div id="commands"></div>
+</dialog><script type="module" src="/static/console.js"></script><script type="module" src="/static/orbit.js?v=profile2"></script></body>
+</html>
+
+
+
+
+
+

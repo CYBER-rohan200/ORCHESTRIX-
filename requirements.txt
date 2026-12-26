@@ -1,0 +1,55 @@
+# Core Framework
+fastapi
+uvicorn[standard]
+supabase
+python-dotenv
+langgraph
+twilio
+python-multipart
+google-generativeai
+
+# WebSocket & Real-time
+websockets
+
+# ML & Predictive Analytics
+scikit-learn
+numpy
+pandas
+scipy
+joblib
+
+# RAG / Vector Search
+langchain
+langchain-community
+langchain-google-genai
+faiss-cpu
+
+# Voice Processing (STT/TTS)
+openai-whisper
+gtts
+edge-tts
+requests
+mutagen
+
+# Document Processing
+pymupdf
+python-docx
+
+# Image Processing
+pillow
+
+# Utilities
+python-dateutil
+pydantic[email]
+httpx
+asyncio
+
+# Development/Testing
+pytest
+pytest-asyncio
+black
+isort
+
+reportlab
+google-genai
+sentence-transformers

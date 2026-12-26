@@ -1,0 +1,115 @@
+/* Size the shell from the space remaining after navigation and the page title. */
+body.school main{max-width:2048px;width:100%;padding:clamp(16px,1.6vw,32px) clamp(16px,2vw,44px);min-width:0}
+.school main:has(#view-hub:not(.hidden)){display:flex;flex-direction:column;overflow:visible}
+.school #view-hub:not(.hidden){height:auto;min-height:0;flex:1;display:flex}
+.school #view-hub iframe{display:block;flex:1;width:100%;height:100%;min-width:0;box-shadow:0 14px 45px #0003}
+.school:has(#view-hub:not(.hidden)){height:100dvh;min-height:490px}
+.school main>header{flex:none}
+.school #userProfile{max-width:32vw}
+.school .identity{min-width:0}
+.school #displayName{max-width:min(16ch,14vw)}
+@media(min-width:851px){
+ .school main:has(#view-hub:not(.hidden)){height:100%;margin-block:0}
+ .school aside.glass-card{flex:none;width:clamp(218px,15.2vw,275px)}
+ .school.compact aside.glass-card{width:78px!important}
+ .school.compact aside>div{padding:16px 12px!important}
+ .school.compact aside :is(.sidebar-item,.tools button,.brand,button[onclick="logout()"]){display:flex;align-items:center;justify-content:center;width:100%;font-size:0!important;gap:0!important;margin-inline:0;padding-inline:0!important}
+ .school.compact aside .tools p{display:none}
+ .school.compact aside i{width:22px;font-size:17px;line-height:22px;text-align:center}
+ .school.compact #collapse{display:block;margin-inline:auto;font-size:19px}
+ .school.compact aside .brand{height:40px}
+ .school.compact aside .brand .emblem{width:35px;height:35px}
+ .school.compact aside .tools button{min-height:46px}
+}
+@media(max-width:850px){
+ .school.compact aside .brand{font-size:14px}
+ .school aside.glass-card{flex:none}
+ .school main:has(#view-hub:not(.hidden)){margin:0;min-height:0}
+ .school #viewTitle{font-size:clamp(19px,3.4vw,27px)}
+ .school #userProfile{max-width:30vw}
+ .school #displayName{max-width:12vw}
+}
+@media(max-width:760px){
+ .school main:has(#view-hub:not(.hidden)){padding:10px!important}
+ .school main>header{margin-bottom:12px!important}
+ .school aside>div:first-child{padding:9px 12px!important}
+ .school aside nav{margin-top:6px}
+ .school aside>div:last-child{padding:10px!important}
+ .school main>header>div:first-child{min-width:0}
+ .school #viewTitle{overflow-wrap:anywhere}
+}
+@media(max-height:585px){
+ .school main:has(#view-hub:not(.hidden)) :is(.today,#viewSubtitle){display:none}
+ .school main:has(#view-hub:not(.hidden)){padding-block:6px!important}
+ .school main>header{margin-bottom:6px!important}
+ .school:has(#view-hub:not(.hidden)){min-height:410px}
+}
+body.studio{--gutter:clamp(10px,1.55vw,30px);padding:0 var(--gutter) 70px!important}
+.studio>div.mx-auto{max-width:1920px;width:100%}
+.studio #fleet{margin-top:var(--gutter);padding:clamp(12px,1.3vw,22px)}
+.studio #fleet .bar h3{font-size:clamp(17px,1.45vw,24px)}
+.studio #fleet[data-mode=grid] #viewport{margin-top:9px}
+.studio #fleet[data-mode=grid] #plane{gap:clamp(8px,1vw,22px)}
+.studio .hubToolbar{position:sticky;top:0;z-index:11;margin-top:10px!important;background:#080e19fa;border-bottom:1px solid #293651}
+.studio .hubToolbar :is(.jump,.picker){position:static;margin:0!important;border:0;background:transparent}
+.studio .hubToolbar .picker{flex-wrap:nowrap}
+.studio #studentSelect{min-width:0}
+.studio #coachTurns{max-height:clamp(220px,48dvh,680px);min-width:0}
+.studio #coachTurns img{max-width:100%;height:auto}
+.studio #coachForm{min-width:0}
+.studio #aiInput{width:100%;min-width:0}
+.studio #kiosk .grid{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+.studio .hubCard{scroll-margin-top:132px}
+@media(min-width:930px){
+ .studio .hubToolbar{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(15px,2vw,40px);padding-block:4px}
+ .studio .hubToolbar .jump a{display:grid;place-items:center}
+ .studio .hubCard{scroll-margin-top:86px;padding:clamp(18px,1.6vw,30px)}
+ .studio #fleet .bar>div:first-child{display:flex;gap:16px;align-items:center;flex-direction:row-reverse}
+ .studio #fleet[data-mode=grid] .launchTile .node{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;padding:clamp(12px,1.1vw,20px)}
+ .studio #fleet[data-mode=grid] .launchTile .node i{grid-row:1/3;margin:0;width:clamp(36px,3vw,48px);height:clamp(36px,3vw,48px)}
+ .studio #fleet[data-mode=grid] .launchTile .node strong{font-size:clamp(14px,1.13vw,19px)}
+ .studio #fleet[data-mode=grid] .launchTile .node small{grid-column:1/-1;font-size:13px;margin-top:10px;padding:8px}
+ .studio #coachPanel{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,24%,380px);gap:10px clamp(20px,2.6vw,54px);align-items:start}
+ #coachPanel>div:first-child,#coachPanel>p,#coachTurns,#coachForm{grid-column:1}
+ #coachPanel>p{margin:0;max-width:90ch}
+ #coachPanel #coachForm{margin-top:0}
+ #coachPanel #suggestions{grid-column:2;grid-row:1/5;display:grid;align-content:start;gap:7px;margin:0}
+ #suggestions:before{content:"Suggested questions";color:#aec5e4;font-size:12px;font-weight:600;margin:4px 0}
+ #suggestions .chip{text-align:left;background:#ffffff06;display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #suggestions .chip:after{content:"↗";color:#aeceff}
+ #suggestions .chip:hover{background:#233452}
+ #coachPanel>details{grid-column:1/-1;margin-top:0;border-top:1px solid #ffffff14;padding-top:12px}
+ .studio #reportPanel .hubLine{display:grid;grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:1400px){
+ .studio .hubCard .hubInfo,.studio .chip,.studio .jump a{font-size:15px}
+ .studio #aiInput{font-size:16px;min-height:104px}
+ .studio .hubCard :is(h2,h3){font-size:23px}
+ .studio #fleet[data-mode=grid] .launchTile .node small{font-size:15px}
+}
+@media(max-width:599px){
+ .studio #fleet[data-mode=grid] .launchTile .node{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 6px;padding:10px}
+ .studio #fleet[data-mode=grid] .launchTile .node i{display:grid;width:27px;height:29px;grid-column:1;grid-row:1/3;margin:0}
+ .studio #fleet[data-mode=grid] .launchTile .node :is(strong,span){grid-column:2}
+ .studio #fleet[data-mode=grid] .launchTile .node small{grid-column:1/-1;margin-top:5px}
+ .studio .agentInfo{right:0;top:0;width:27px;height:27px;font-size:12px}
+ .studio #kiosk .grid{grid-template-columns:1fr 1fr}
+ .studio #fleet[data-mode=grid] .launchTile .node strong{padding-right:12px;overflow-wrap:anywhere}
+ .studio .hubToolbar .jump{gap:1px;padding-block:4px}
+ .studio .hubToolbar .jump a{font-size:clamp(11px,3vw,13px)}
+ .studio .hubToolbar .picker{padding-block:4px}
+ .studio .hubCard{scroll-margin-top:104px}
+ .studio #consolePanel summary{padding:9px;font-size:12px}
+}
+@media(max-width:390px){
+ .studio #fleet[data-mode=grid] .launchTile .node i{display:none}
+ .studio #fleet[data-mode=grid] .launchTile .node{display:flex;align-items:start;padding:9px}
+ .studio #fleet[data-mode=grid] .launchTile .node strong{font-size:12px}
+ .studio #fleet .over{display:none}
+ .studio #fleet{padding:8px}
+ .studio #fleet .bar h3{font-size:15px}
+ .studio #fleet .seg button{min-width:29px}
+ .studio #reportPanel button{width:100%}
+}
+@media(max-height:430px){.studio .hubToolbar{position:static}.studio .hubCard{scroll-margin-top:12px}}
+

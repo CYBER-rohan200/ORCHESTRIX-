@@ -1,0 +1,612 @@
+{
+  "nodes": {
+    "math_fractions_basic": {
+      "id": "math_fractions_basic",
+      "title": "Understanding Fractions",
+      "description": "Basic fraction concepts",
+      "node_type": "concept",
+      "subject": "Mathematics",
+      "grade_level": 6,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Identify numerator/denominator",
+        "Represent fractions visually"
+      ],
+      "estimated_hours": 2,
+      "resources": [],
+      "tags": [
+        "fractions",
+        "basics"
+      ],
+      "xp_reward": 50,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_fractions_operations": {
+      "id": "math_fractions_operations",
+      "title": "Fraction Operations",
+      "description": "Add, subtract, multiply, divide fractions",
+      "node_type": "skill",
+      "subject": "Mathematics",
+      "grade_level": 6,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "math_fractions_basic"
+      ],
+      "learning_objectives": [
+        "Add/subtract like fractions",
+        "Multiply fractions",
+        "Divide fractions"
+      ],
+      "estimated_hours": 4,
+      "resources": [],
+      "tags": [
+        "fractions",
+        "operations"
+      ],
+      "xp_reward": 100,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_decimals": {
+      "id": "math_decimals",
+      "title": "Decimal Numbers",
+      "description": "Understanding and operating with decimals",
+      "node_type": "concept",
+      "subject": "Mathematics",
+      "grade_level": 6,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Place value",
+        "Convert fractions to decimals",
+        "Decimal operations"
+      ],
+      "estimated_hours": 3,
+      "resources": [],
+      "tags": [
+        "decimals",
+        "basics"
+      ],
+      "xp_reward": 75,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_percentages": {
+      "id": "math_percentages",
+      "title": "Percentages",
+      "description": "Understanding and calculating percentages",
+      "node_type": "skill",
+      "subject": "Mathematics",
+      "grade_level": 7,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "math_fractions_operations",
+        "math_decimals"
+      ],
+      "learning_objectives": [
+        "Convert between fractions/decimals/percentages",
+        "Calculate percentages",
+        "Percentage word problems"
+      ],
+      "estimated_hours": 3,
+      "resources": [],
+      "tags": [
+        "percentages",
+        "applications"
+      ],
+      "xp_reward": 100,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_algebra_intro": {
+      "id": "math_algebra_intro",
+      "title": "Introduction to Algebra",
+      "description": "Variables, expressions, basic equations",
+      "node_type": "topic",
+      "subject": "Mathematics",
+      "grade_level": 7,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "math_fractions_operations"
+      ],
+      "learning_objectives": [
+        "Understand variables",
+        "Write algebraic expressions",
+        "Solve one-step equations"
+      ],
+      "estimated_hours": 5,
+      "resources": [],
+      "tags": [
+        "algebra",
+        "variables"
+      ],
+      "xp_reward": 150,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_linear_equations": {
+      "id": "math_linear_equations",
+      "title": "Linear Equations",
+      "description": "Solving and graphing linear equations",
+      "node_type": "skill",
+      "subject": "Mathematics",
+      "grade_level": 8,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "math_algebra_intro"
+      ],
+      "learning_objectives": [
+        "Solve two-step equations",
+        "Graph linear equations",
+        "Slope-intercept form"
+      ],
+      "estimated_hours": 6,
+      "resources": [],
+      "tags": [
+        "algebra",
+        "graphing"
+      ],
+      "xp_reward": 200,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_geometry_basic": {
+      "id": "math_geometry_basic",
+      "title": "Basic Geometry",
+      "description": "Shapes, angles, area, perimeter",
+      "node_type": "topic",
+      "subject": "Mathematics",
+      "grade_level": 6,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Identify shapes",
+        "Calculate area/perimeter",
+        "Angle relationships"
+      ],
+      "estimated_hours": 4,
+      "resources": [],
+      "tags": [
+        "geometry",
+        "shapes"
+      ],
+      "xp_reward": 100,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_pythagorean": {
+      "id": "math_pythagorean",
+      "title": "Pythagorean Theorem",
+      "description": "Right triangles and distance formula",
+      "node_type": "skill",
+      "subject": "Mathematics",
+      "grade_level": 8,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "math_geometry_basic",
+        "math_algebra_intro"
+      ],
+      "learning_objectives": [
+        "Apply Pythagorean theorem",
+        "Distance formula",
+        "Real-world applications"
+      ],
+      "estimated_hours": 3,
+      "resources": [],
+      "tags": [
+        "geometry",
+        "theorems"
+      ],
+      "xp_reward": 150,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_statistics": {
+      "id": "math_statistics",
+      "title": "Statistics & Probability",
+      "description": "Data analysis, mean/median/mode, basic probability",
+      "node_type": "topic",
+      "subject": "Mathematics",
+      "grade_level": 7,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Calculate measures of center",
+        "Create graphs",
+        "Basic probability"
+      ],
+      "estimated_hours": 4,
+      "resources": [],
+      "tags": [
+        "statistics",
+        "data"
+      ],
+      "xp_reward": 100,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "math_quadratics": {
+      "id": "math_quadratics",
+      "title": "Quadratic Equations",
+      "description": "Factoring, quadratic formula, parabolas",
+      "node_type": "skill",
+      "subject": "Mathematics",
+      "grade_level": 9,
+      "difficulty": "advanced",
+      "prerequisites": [
+        "math_linear_equations"
+      ],
+      "learning_objectives": [
+        "Factor quadratics",
+        "Quadratic formula",
+        "Graph parabolas",
+        "Vertex form"
+      ],
+      "estimated_hours": 6,
+      "resources": [],
+      "tags": [
+        "algebra",
+        "quadratics"
+      ],
+      "xp_reward": 250,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_scientific_method": {
+      "id": "sci_scientific_method",
+      "title": "Scientific Method",
+      "description": "Observation, hypothesis, experiment, conclusion",
+      "node_type": "concept",
+      "subject": "Science",
+      "grade_level": 6,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Steps of scientific method",
+        "Design simple experiments",
+        "Record observations"
+      ],
+      "estimated_hours": 2,
+      "resources": [],
+      "tags": [
+        "method",
+        "inquiry"
+      ],
+      "xp_reward": 50,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_matter_states": {
+      "id": "sci_matter_states",
+      "title": "States of Matter",
+      "description": "Solid, liquid, gas, phase changes",
+      "node_type": "concept",
+      "subject": "Science",
+      "grade_level": 6,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Identify states",
+        "Phase changes",
+        "Particle model"
+      ],
+      "estimated_hours": 3,
+      "resources": [],
+      "tags": [
+        "chemistry",
+        "matter"
+      ],
+      "xp_reward": 75,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_atoms_elements": {
+      "id": "sci_atoms_elements",
+      "title": "Atoms & Elements",
+      "description": "Atomic structure, periodic table basics",
+      "node_type": "topic",
+      "subject": "Science",
+      "grade_level": 7,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "sci_matter_states"
+      ],
+      "learning_objectives": [
+        "Protons/neutrons/electrons",
+        "Periodic table organization",
+        "Chemical symbols"
+      ],
+      "estimated_hours": 4,
+      "resources": [],
+      "tags": [
+        "chemistry",
+        "atoms"
+      ],
+      "xp_reward": 100,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_chemical_reactions": {
+      "id": "sci_chemical_reactions",
+      "title": "Chemical Reactions",
+      "description": "Reactants, products, balancing equations",
+      "node_type": "skill",
+      "subject": "Science",
+      "grade_level": 8,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "sci_atoms_elements"
+      ],
+      "learning_objectives": [
+        "Identify reaction types",
+        "Balance equations",
+        "Conservation of mass"
+      ],
+      "estimated_hours": 5,
+      "resources": [],
+      "tags": [
+        "chemistry",
+        "reactions"
+      ],
+      "xp_reward": 150,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_forces_motion": {
+      "id": "sci_forces_motion",
+      "title": "Forces & Motion",
+      "description": "Newton's laws, friction, gravity",
+      "node_type": "topic",
+      "subject": "Science",
+      "grade_level": 7,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Identify forces",
+        "Newton's three laws",
+        "Calculate net force"
+      ],
+      "estimated_hours": 4,
+      "resources": [],
+      "tags": [
+        "physics",
+        "mechanics"
+      ],
+      "xp_reward": 100,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_energy": {
+      "id": "sci_energy",
+      "title": "Energy Forms & Transfer",
+      "description": "Kinetic, potential, conservation of energy",
+      "node_type": "topic",
+      "subject": "Science",
+      "grade_level": 8,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "sci_forces_motion"
+      ],
+      "learning_objectives": [
+        "Energy types",
+        "Energy transformations",
+        "Conservation of energy"
+      ],
+      "estimated_hours": 4,
+      "resources": [],
+      "tags": [
+        "physics",
+        "energy"
+      ],
+      "xp_reward": 125,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_cells": {
+      "id": "sci_cells",
+      "title": "Cell Biology",
+      "description": "Cell structure, organelles, cell theory",
+      "node_type": "concept",
+      "subject": "Science",
+      "grade_level": 7,
+      "difficulty": "beginner",
+      "prerequisites": [],
+      "learning_objectives": [
+        "Cell parts and functions",
+        "Plant vs animal cells",
+        "Microscope use"
+      ],
+      "estimated_hours": 3,
+      "resources": [],
+      "tags": [
+        "biology",
+        "cells"
+      ],
+      "xp_reward": 75,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_genetics": {
+      "id": "sci_genetics",
+      "title": "Genetics & Heredity",
+      "description": "DNA, genes, inheritance patterns",
+      "node_type": "topic",
+      "subject": "Science",
+      "grade_level": 8,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "sci_cells"
+      ],
+      "learning_objectives": [
+        "DNA structure",
+        "Dominant/recessive traits",
+        "Punnett squares"
+      ],
+      "estimated_hours": 5,
+      "resources": [],
+      "tags": [
+        "biology",
+        "genetics"
+      ],
+      "xp_reward": 150,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    },
+    "sci_ecosystems": {
+      "id": "sci_ecosystems",
+      "title": "Ecosystems & Ecology",
+      "description": "Food webs, energy flow, biodiversity",
+      "node_type": "topic",
+      "subject": "Science",
+      "grade_level": 7,
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "sci_cells"
+      ],
+      "learning_objectives": [
+        "Ecosystem components",
+        "Food chains/webs",
+        "Human impact"
+      ],
+      "estimated_hours": 4,
+      "resources": [],
+      "tags": [
+        "biology",
+        "ecology"
+      ],
+      "xp_reward": 100,
+      "g_score": 0,
+      "h_score": 0,
+      "f_score": 0
+    }
+  },
+  "edges": {
+    "math_fractions_basic": [
+      {
+        "from_node": "math_fractions_basic",
+        "to_node": "math_fractions_operations",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "math_fractions_operations": [
+      {
+        "from_node": "math_fractions_operations",
+        "to_node": "math_percentages",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      },
+      {
+        "from_node": "math_fractions_operations",
+        "to_node": "math_algebra_intro",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "math_decimals": [
+      {
+        "from_node": "math_decimals",
+        "to_node": "math_percentages",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "math_percentages": [],
+    "math_algebra_intro": [
+      {
+        "from_node": "math_algebra_intro",
+        "to_node": "math_linear_equations",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      },
+      {
+        "from_node": "math_algebra_intro",
+        "to_node": "math_pythagorean",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "math_linear_equations": [
+      {
+        "from_node": "math_linear_equations",
+        "to_node": "math_quadratics",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "math_geometry_basic": [
+      {
+        "from_node": "math_geometry_basic",
+        "to_node": "math_pythagorean",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "math_pythagorean": [],
+    "math_statistics": [],
+    "math_quadratics": [],
+    "sci_scientific_method": [],
+    "sci_matter_states": [
+      {
+        "from_node": "sci_matter_states",
+        "to_node": "sci_atoms_elements",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "sci_atoms_elements": [
+      {
+        "from_node": "sci_atoms_elements",
+        "to_node": "sci_chemical_reactions",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "sci_chemical_reactions": [],
+    "sci_forces_motion": [
+      {
+        "from_node": "sci_forces_motion",
+        "to_node": "sci_energy",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "sci_energy": [],
+    "sci_cells": [
+      {
+        "from_node": "sci_cells",
+        "to_node": "sci_genetics",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      },
+      {
+        "from_node": "sci_cells",
+        "to_node": "sci_ecosystems",
+        "weight": 1.0,
+        "relationship": "prerequisite"
+      }
+    ],
+    "sci_genetics": [],
+    "sci_ecosystems": []
+  }
+}

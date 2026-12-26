@@ -1,0 +1,27 @@
+{
+  "id": "test-scene-direct",
+  "student_id": 1,
+  "student_name": "Test Student",
+  "archetype": "Innovator",
+  "scores": {
+    "logical_reasoning": 85,
+    "creativity": 90,
+    "analytical_thinking": 80,
+    "communication": 75,
+    "problem_solving": 88
+  },
+  "strengths": [
+    "Creativity",
+    "Problem Solving"
+  ],
+  "growth_areas": [
+    "Communication"
+  ],
+  "confidence_score": 0.85,
+  "scene_data": {
+    "test": "data"
+  },
+  "qr_code_data": "http://test.com",
+  "created_at": "2026-12-12 19:45:44.166671",
+  "expires_at": null
+}

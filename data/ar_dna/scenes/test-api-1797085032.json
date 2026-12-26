@@ -1,0 +1,30 @@
+{
+  "id": "test-api-1797085032",
+  "student_id": 1,
+  "student_name": "Test Student",
+  "archetype": "Innovator",
+  "scores": {
+    "logical_reasoning": 85,
+    "creativity": 90,
+    "analytical_thinking": 80,
+    "communication": 75,
+    "problem_solving": 88
+  },
+  "strengths": [
+    "Creativity",
+    "Problem Solving"
+  ],
+  "growth_areas": [
+    "Communication"
+  ],
+  "confidence_score": 0.85,
+  "scene_data": {
+    "visual_theme": {
+      "color": "#8b5cf6",
+      "secondary_color": "#a855f7"
+    }
+  },
+  "qr_code_data": "http://test.com",
+  "created_at": "2026-12-12 19:47:12.948437",
+  "expires_at": null
+}

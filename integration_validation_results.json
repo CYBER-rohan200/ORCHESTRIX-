@@ -1,0 +1,131 @@
+{
+  "timestamp": 1777052937.3551588,
+  "validations": {
+    "database_connectivity": {
+      "status": "passed",
+      "details": "Database connected, users table accessible",
+      "timestamp": 1777052938.1429167
+    },
+    "database_schema": {
+      "status": "failed",
+      "details": "Missing tables: ['kiosk_sessions', 'discovery_tests', 'test_responses', 'learning_profiles', 'generated_certificates', 'delivery_logs']",
+      "timestamp": 1777052939.8751879
+    },
+    "kiosk_service_dependency": {
+      "status": "passed",
+      "details": "Kiosk service initialized",
+      "timestamp": 1777052939.8754346
+    },
+    "discovery_service_dependency": {
+      "status": "passed",
+      "details": "Discovery service initialized",
+      "timestamp": 1777052939.875573
+    },
+    "certificate_service_dependency": {
+      "status": "passed",
+      "details": "Certificate service initialized",
+      "timestamp": 1777052939.8756137
+    },
+    "repository_dependency": {
+      "status": "passed",
+      "details": "Admissions repository initialized",
+      "timestamp": 1777052939.8756363
+    },
+    "error_logger": {
+      "status": "passed",
+      "details": "Error logger initialized",
+      "timestamp": 1777052939.8756564
+    },
+    "health_checker": {
+      "status": "passed",
+      "details": "Health checker initialized",
+      "timestamp": 1777052939.8757038
+    },
+    "error_logging": {
+      "status": "passed",
+      "details": "Error logging functional",
+      "timestamp": 1777052940.0813215
+    },
+    "kiosk_session_creation": {
+      "status": "passed",
+      "details": "Session created: c76ca79b-27df-43f0-8664-3458f7d32c2a",
+      "timestamp": 1777052940.1464162
+    },
+    "kiosk_session_status": {
+      "status": "passed",
+      "details": "Session status retrieval working",
+      "timestamp": 1777052940.1464975
+    },
+    "kiosk_session_cleanup": {
+      "status": "passed",
+      "details": "Session cleanup working",
+      "timestamp": 1777052940.1465201
+    },
+    "discovery_question_bank": {
+      "status": "passed",
+      "details": "Question bank valid with 5 dimensions",
+      "timestamp": 1777052940.146986
+    },
+    "discovery_adaptive_logic": {
+      "status": "passed",
+      "details": "Adaptive difficulty logic working",
+      "timestamp": 1777052940.1473107
+    },
+    "certificate_validation": {
+      "status": "passed",
+      "details": "Certificate validation working",
+      "timestamp": 1777052940.1478148
+    },
+    "learning_dna_agent": {
+      "status": "passed",
+      "details": "Generated profile: Analytical Explorer",
+      "timestamp": 1777052940.148557
+    },
+    "api_endpoints": {
+      "status": "failed",
+      "details": "Missing endpoints: ['/session/create', '/discovery/start', '/discovery/answer', '/profile/generate', '/certificate/generate', '/certificate/deliver', '/workflow/complete', '/health']",
+      "timestamp": 1777052940.2263422
+    },
+    "frontend_integration": {
+      "status": "passed",
+      "details": "Frontend contains all kiosk controls",
+      "timestamp": 1777052940.2279558
+    },
+    "complete_workflow": {
+      "status": "failed",
+      "details": "",
+      "timestamp": 1777052940.9626732
+    },
+    "error_recovery": {
+      "status": "passed",
+      "details": "Error handling working correctly",
+      "timestamp": 1777052940.9647925
+    },
+    "performance_logging": {
+      "status": "passed",
+      "details": "Performance metrics logging working",
+      "timestamp": 1777052941.1627996
+    },
+    "concurrent_operations": {
+      "status": "passed",
+      "details": "Created 3 concurrent sessions successfully",
+      "timestamp": 1777052941.87974
+    }
+  },
+  "overall_status": "failed",
+  "errors": [
+    {
+      "test": "complete_workflow",
+      "error": "",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\MULTIAGENT - Copy\\MULTIAGENT - Copy\\fastapi_backend\\validate_integration.py\", line 447, in validate_complete_workflow\n    assert result[\"success\"] is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    }
+  ],
+  "warnings": [],
+  "summary": {
+    "total": 22,
+    "passed": 19,
+    "failed": 3,
+    "warnings": 0,
+    "success_rate": 86.36363636363636
+  }
+}

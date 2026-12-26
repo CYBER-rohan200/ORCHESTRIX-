@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORCHESTRIX | Agentic Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono&display=swap');
+        
+        body {
+            background: linear-gradient(135deg, #09090b 0%, #17172b 100%);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 20px rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        .terminal {
+            background: rgba(0, 0, 0, 0.6);
+            color: #4ade80;
+            font-family: 'JetBrains Mono', monospace;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        .btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            transition: all 0.2s;
+        }
+        .btn:hover:not(:disabled) {
+            opacity: 0.9;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+        .btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        .btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .loading::after {
+            content: '...';
+            animation: typing 1.5s steps(4, end) infinite;
+        }
+        @keyframes typing {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+        
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease forwards, fadeOut 0.5s ease 3s forwards;
+        }
+        .toast.error {
+            background: rgba(239, 68, 68, 0.9);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; display: none; }
+        }
+    </style>
+    <script>
+        // AUTH GUARD: Ensure user is logged in
+        if (!localStorage.getItem('admin_token')) {
+            window.location.replace("/static/login.html");
+        }
+    </script>
+<link rel="stylesheet" href="/static/lumora.css?v=1">
+<link rel="stylesheet" href="/static/atelier.css?v=2">
+<link rel="stylesheet" href="/static/nova.css"><link rel="stylesheet" href="/static/shortcuts.css"><link rel="stylesheet" href="/static/orbit.css"><link rel="stylesheet" href="/static/brand.css"><link rel="stylesheet" href="/static/launch.css"><link rel="stylesheet" href="/static/fluid.css"></head>
+<body class="studio">
+    <div id="toast-container"></div>
+
+    <div class="max-w-4xl mx-auto space-y-4">
+        
+        <style>
+            :root {color-scheme:dark}
+            body {background:#0c1426;padding:16px 16px 66px!important}
+            .glass-card:hover {transform:none}
+            .hubCard {background:#151f36;border:1px solid #2a3853;border-radius:15px;padding:18px}
+            .hubLine {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+            .hubLine h2 {font-size:19px;font-weight:600}
+            .hubField,.chip {background:#0e182b;color:#e4ebfa;border:1px solid #354562;border-radius:10px;padding:9px 12px;font-size:14px;min-width:0;max-width:100%}
+            .chip {font-size:13px;padding:7px 11px;cursor:pointer}
+            .chip:hover,.hubField:focus {border-color:#9295ff}
+            .hubLine .btn {padding:10px 15px;border-radius:10px;font-size:14px;font-weight:600}
+            .hubInfo {color:#a8bad7;font-size:13px;line-height:1.55}
+            #coachTurns {max-height:420px;overflow:auto;overflow-wrap:anywhere}
+            #coachTurns article {padding:14px 0;border-top:1px solid #334361;margin-top:14px;font-size:15px;line-height:1.55}
+            .answerText,#discoveryResult,#actionOutput {white-space:pre-wrap;overflow-wrap:anywhere}
+            .answerText {margin:10px 0;color:#e4eaf7}
+            .flow {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;counter-reset:step}
+            .flow div {flex:1 1 110px;background:#16354a;color:#c5f4ff;border-radius:10px;padding:12px;font-size:14px}
+            .flow div:before {display:block;counter-increment:step;content:counter(step,decimal-leading-zero);color:#5eead4;font-weight:bold}
+            .chartRow {display:grid;grid-template-columns:38% 1fr 65px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+            .chartRow progress {width:100%;height:12px;accent-color:#818cf8}
+            .summaryDay {padding:5px 8px;border-radius:6px;background:#124440;font-size:12px}
+            #consolePanel {position:fixed;bottom:0;left:0;right:0;background:#0a1020;z-index:50;border-top:1px solid #384563;box-shadow:0 -8px 18px #04091440}
+            #logs {height:min(230px,48vh);overflow:auto;padding:12px;font:12px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+            #lastEvent {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+            #consolePanel summary {cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;font-size:13px}
+            #consolePanel summary:before {content:'▴';color:#a5b4fc}
+            #consolePanel[open] summary:before {content:'▾'}
+            #toast-container {pointer-events:none}
+            @media(max-width:500px){body {padding:9px 9px 65px!important}.hubCard {padding:13px}.hubLine {gap:7px}.hubLine .btn{padding:9px 11px}}
+        </style>
+        <section id="fleet"></section><div class="hubToolbar"><nav class="jump" aria-label="Hub tools">
+            <a href="#coachPanel">AI Coach</a><a href="#reportPanel">Reports & alerts</a><a href="#discoveryPanel">Test</a><a href="#kiosk">Kiosk</a>
+        </nav>
+        <div class="hubLine picker">
+            <label for="studentSelect" class="hubInfo">Student</label>
+            <select id="studentSelect" class="hubField flex-1" aria-label="Student"><option value="">Loading students…</option></select>
+            <button class="chip" onclick="loadStudents()" aria-label="Refresh active students">↻ Refresh</button>
+        </div>
+        </div><section class="hubCard" id="coachPanel">
+            <div class="hubLine justify-between">
+                <h2><i class="fa-solid fa-wand-magic-sparkles text-indigo-300 mr-2"></i>AI Coach</h2>
+                <button id="clearChat" class="chip">New chat</button>
+            </div>
+            <p class="hubInfo mt-1">Compare students or explore a lesson. Gemini receives questions and relevant lesson text. Diagram searches may send topics to Wikimedia Commons. Keep private details out of prompts and files.</p>
+            <div id="coachTurns" aria-live="polite"></div>
+            <form id="coachForm" class="hubLine mt-4">
+                <textarea id="aiInput" rows="2" required maxlength="2000" class="hubField flex-1" aria-label="Ask AI Coach" placeholder="Ask about progress, a study plan or a diagram…"></textarea>
+                <button id="btnCoach" class="btn">Ask ↗</button>
+            </form>
+            <div class="hubLine mt-3" id="suggestions">
+                <button class="chip">Top 5 in math</button>
+                <button class="chip">Attendance below 75% across all students</button>
+                <button class="chip">Make a study plan</button>
+                <button class="chip">Illustrate the water cycle</button>
+            </div>
+            <details class="mt-4 hubInfo">
+                <summary class="cursor-pointer">Add lesson materials</summary>
+                <p class="my-2">Index shared learning material for future questions. Use text PDFs, TXT or Markdown up to 5 MB.</p>
+                <form id="uploadForm" class="hubLine"><input type="file" accept=".pdf,.txt,.md" required id="lessonFile" class="max-w-full"><button class="chip" id="indexFile">Index file</button></form>
+                <div id="uploadStatus" role="status"></div>
+            </details>
+        </section>
+        <section class="hubCard" id="reportPanel">
+            <h2><i class="fas fa-chart-bar"></i> Attendance & reports</h2>
+            <div class="hubLine">
+                <button class="btn" id="btnAttendance" onclick="studentAction('summary')">Attendance check</button>
+                <button class="chip" id="btnAlert" onclick="studentAction('alert')">Trigger alert</button>
+                <button class="chip" id="btnPdf" onclick="studentAction('report')">Generate report ↓</button>
+            </div>
+            <p class="hubInfo mt-2">Preview attendance or alerts before sending to a verified parent. Reports download as a PDF.</p>
+            <div id="actionOutput" role="status" class="text-sm mt-3 empty:hidden"></div>
+        </section>
+        <div>
+            <div class="space-y-4">
+                <div>
+
+                    <!-- Discovery Test -->
+                    <div class="hubCard" id="discoveryPanel">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                            <div>
+                                <h3 class="text-lg font-semibold"><i class="fa-solid fa-list-check mr-2 text-cyan-400"></i>Discovery test <small>5 questions · 2 min</small></h3>
+                                <p class="text-sm text-gray-400">Select a student above and a subject below. Complete five questions to unlock your certificate.</p>
+                            </div>
+                            <select aria-label="Test subject" id="testSubject" class="hubField"><option value="">Select subject</option></select>
+                            <button id="btnDiscoveryStart" onclick="startKioskDiscoveryTest()" class="btn px-4 py-2 rounded-lg font-semibold text-sm">
+                                Start Test
+                            </button>
+                        </div>
+                        <div id="discoveryContainer" class="hidden bg-black/20 border border-gray-700 rounded-xl p-4 space-y-4">
+                            <div class="flex items-center justify-between text-sm">
+                                <div class="text-gray-300">Question <span id="discoveryProgress">0/5</span></div>
+                                <div class="text-yellow-300">Time Left: <span id="discoveryTimer">120s</span></div>
+                            </div>
+                            <div id="discoveryQuestion" class="text-white font-medium"></div>
+                            <div id="discoveryOptions" class="space-y-2"></div>
+                            <div class="flex justify-end">
+                                <button id="btnDiscoverySubmit" onclick="submitDiscoveryAnswer()" class="btn px-4 py-2 rounded-lg text-sm font-semibold" disabled>
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                        <div id="discoveryResult" class="hidden p-3 rounded-lg text-sm"></div>
+                    </div>
+
+                </div>
+
+                <!-- Admissions Kiosk Controls -->
+                <div class="hubCard" id="kiosk">
+                    <h3 class="text-xl font-semibold mb-6"><i class="fa-solid fa-desktop mr-2 text-orange-400"></i>Discovery kiosk</h3><p class="hubInfo mb-4">After the test, create the certificate, preview it and choose whether to share it.</p>
+                    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                        
+                        <!-- Start Discovery Test -->
+                        <button id="btnKioskStartTest" hidden onclick="startKioskDiscoveryTest()" style="display:none">
+                            <div class="w-10 h-10 bg-orange-500/20 rounded-full flex items-center justify-center mb-3 text-orange-400">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                            <h4 class="font-semibold text-white mb-1">Start Discovery Test</h4>
+                            <p class="text-xs text-gray-400">Uses the subject selected above</p>
+                        </button>
+
+                        <!-- Create certificate -->
+                        <button id="btnKioskPDF" onclick="generateLearningDNAPDF()" class="glass-card p-4 flex flex-col items-center text-center hover:bg-green-500/10 transition-all">
+                            <div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center mb-3 text-green-400">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </div>
+                            <h4 class="font-semibold text-white mb-1">Create certificate</h4>
+                            <p class="text-xs text-gray-400">Use the completed test</p>
+                        </button>
+
+                        <!-- Send via WhatsApp -->
+                        <button id="btnKioskWhatsApp" onclick="sendCertificateWhatsApp()" class="glass-card p-4 flex flex-col items-center text-center hover:bg-blue-500/10 transition-all">
+                            <div class="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center mb-3 text-blue-400">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </div>
+                            <h4 class="font-semibold text-white mb-1">Send via WhatsApp</h4>
+                            <p class="text-xs text-gray-400">Review the number before sending</p>
+                        </button>
+
+                        <!-- Delivery demo -->
+                        <button id="btnKioskComplete" onclick="simulateKioskCompletion()" class="glass-card p-4 flex flex-col items-center text-center hover:bg-purple-500/10 transition-all">
+                            <div class="w-10 h-10 bg-purple-500/20 rounded-full flex items-center justify-center mb-3 text-purple-400">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <h4 class="font-semibold text-white mb-1">Delivery demo</h4>
+                            <p class="text-xs text-gray-400">Random answers · real WhatsApp send</p>
+                        </button>
+
+                        <!-- View Delivery Logs -->
+                        <button id="btnKioskLogs" onclick="viewDeliveryLogs()" class="glass-card p-4 flex flex-col items-center text-center hover:bg-yellow-500/10 transition-all">
+                            <div class="w-10 h-10 bg-yellow-500/20 rounded-full flex items-center justify-center mb-3 text-yellow-400">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </div>
+                            <h4 class="font-semibold text-white mb-1">View Delivery Logs</h4>
+                            <p class="text-xs text-gray-400">Check delivery status</p>
+                        </button>
+
+                        <!-- Preview Generated Certificates -->
+                        <button id="btnKioskPreview" onclick="previewCertificates()" class="glass-card p-4 flex flex-col items-center text-center hover:bg-pink-500/10 transition-all">
+                            <div class="w-10 h-10 bg-pink-500/20 rounded-full flex items-center justify-center mb-3 text-pink-400">
+                                <i class="fa-solid fa-eye"></i>
+                            </div>
+                            <h4 class="font-semibold text-white mb-1">Preview certificate</h4>
+                            <p class="text-xs text-gray-400">Open the latest PDF</p>
+                        </button>
+
+                    </div>
+
+                    <!-- Kiosk Status Display -->
+                    <div id="kioskStatus" class="mt-6 p-4 bg-black/20 border border-gray-700 rounded-xl hidden">
+                        <h4 class="text-sm font-semibold text-gray-300 mb-2">Kiosk Status</h4>
+                        <div id="kioskStatusContent" class="text-xs text-gray-400 font-mono"></div>
+                    </div>
+                </div>
+
+                </div>
+            </div>
+
+            <details id="consolePanel">
+                <summary>Live console logs <span id="lastEvent"></span></summary>
+                <button class="chip ml-3" onclick="clearLogs()">Clear logs</button>
+                <div id="logs" role="log"></div>
+            </details>
+        </div>
+    </div>
+    <script>
+        const API_BASE = window.location.origin;
+        const LOCKED_WHATSAPP_NUMBER = '+919398885042';
+
+
+        let rosterVersion = 0;
+        async function loadStudents() {
+            const version = ++rosterVersion;
+            const sel = document.getElementById('studentSelect');
+            sel.disabled = true;
+            try {
+                const {data} = await callHub('/students','Read active students');
+                if (version !== rosterVersion) return;
+                const previous = sel.value;
+                sel.replaceChildren(new Option(data.length ? 'All students · choose for individual actions' : 'No active students', ''));
+                for (const student of data) {
+                    const option = new Option(student.username + ' · ID ' + student.id, student.id);
+                    option.dataset.name = student.username;
+                    sel.add(option);
+                }
+                if (data.some(s => String(s.id) === previous)) sel.value = previous;
+                sel.disabled = !data.length;
+                if(previous && !sel.value)resetContext();
+                log(data.length+' active students loaded');
+            } catch (e) {
+                if (version !== rosterVersion) return;
+                sel.replaceChildren(new Option('Roster unavailable', ''));
+                log('Could not load students. Refresh to retry.', 'error');
+            }
+        }
+        window.addEventListener('DOMContentLoaded', loadStudents);
+        window.addEventListener('storage', event => {
+            if (event.key === 'rosterChanged') loadStudents();
+        });
+        function missingStudent() {
+            const sel = document.getElementById('studentSelect');
+            if (!sel.disabled && sel.value) return false;
+            showToast('Select an active student first.', true);
+            return true;
+        }
+
+        const discoveryState = {
+            sessionId: null,
+            questionId: null,
+            selectedOptionId: null,
+            timerId: null,
+            remainingSeconds: 120,
+            completed: false,
+        };
+
+        // Toast Utility
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.textContent=message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        // Button State Utility
+        function setLoading(btnId, isLoading, defaultText) {
+            const btn = document.getElementById(btnId);
+            if (isLoading) {
+                if(btnId.startsWith('btnKiosk')){btn.disabled=true;btn.style.opacity='.55';return;}
+                btn.disabled = true;
+                btn.classList.add('loading');
+                btn.textContent = 'Processing';
+            } else {
+                if(btnId.startsWith('btnKiosk')){btn.disabled=false;btn.style.opacity='';return;}
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btn.textContent = defaultText;
+            }
+        }
+
+        // --- Integrated Kiosk Controls Functions ---
+
+        const kioskState = {
+            sessionId: null,
+            get studentName() { return document.getElementById('studentSelect').selectedOptions[0]?.dataset.name; },
+            parentPhone: '+919398885042',
+            learningProfile: null,
+            certificateData: null,
+            deliveryData: null,
+            workflowStatus: null,
+            deliveryLogs: []
+        };
+
+        async function generateLearningDNAPDF() {
+            if(kioskState.certificateData)return previewCertificates();
+            if(kioskState.workflowStatus!=='test_completed'){
+                showToast('Complete all five questions first.',true);return;
+            }
+            if (!kioskState.sessionId) {
+                showToast("Please start discovery test first", true);
+                return;
+            }
+            
+            setLoading('btnKioskPDF', true, 'Generate PDF');
+            log(`Generating Integrated Learning DNA Profile & Certificate for session: ${kioskState.sessionId}`, 'sent');
+            updateKioskStatus(['Step 1: Generating Learning DNA profile...', 'Step 2: Creating PDF certificate...']);
+            
+            try {
+                // 1. Generate learning profile
+                updateKioskStatus(['Step 1: Generating Learning DNA profile...', 'Analyzing test responses...']);
+                const profileResult = await kioskAPI('/profile/generate?session_id=' + kioskState.sessionId, 'POST');
+                
+                kioskState.learningProfile = profileResult.data.learning_profile;
+                updateKioskStatus(['✅ Learning DNA profile generated', 'Step 2: Creating PDF certificate...', 'Processing profile data...']);
+                
+                log(`Learning DNA Profile: ${JSON.stringify(kioskState.learningProfile, null, 2)}`);
+                
+                // 2. Generate certificate
+                const certificateResult = await kioskAPI('/certificate/generate', 'POST', {
+                    session_id: kioskState.sessionId,
+                    access_level: "public",
+                    expires_in_seconds: 3600
+                });
+                
+                kioskState.certificateData = certificateResult.data.certificate;
+                kioskState.workflowStatus = certificateResult.data.status;
+                
+                updateKioskStatus([
+                    '✅ Learning DNA profile generated',
+                    '✅ PDF certificate created',
+                    `Certificate: ${kioskState.certificateData.file_name}`,
+                    'Ready for WhatsApp delivery'
+                ]);
+                
+                log('Discovery PDF generated');
+                showToast("Discovery certificate ready!");
+                
+            } catch (e) {
+                log(`Integrated PDF generation error: ${e.message}`, 'error');
+                showToast("Profile/Certificate generation failed", true);
+                updateKioskStatus(['❌ Error generating profile/certificate', e.message]);
+            } finally {
+                setLoading('btnKioskPDF', false, 'Generate PDF');
+            }
+        }
+
+        async function sendCertificateWhatsApp() {
+            if (!kioskState.certificateData) {
+                showToast("Please generate certificate first", true);
+                return;
+            }
+            
+            if(!confirm('Submit this certificate via WhatsApp to '+kioskState.parentPhone+'?')) return;
+            setLoading('btnKioskWhatsApp', true, 'Send WhatsApp');
+            log(`Sending Integrated Certificate via WhatsApp to: ${kioskState.parentPhone}`, 'sent');
+            updateKioskStatus(['Initiating WhatsApp delivery...', 'Sending certificate...', 'Mode: media attachment']);
+            
+            try {
+                const deliveryResult = await kioskAPI('/certificate/deliver', 'POST', {
+                    session_id: kioskState.sessionId,
+                    delivery_mode: "media"
+                });
+                
+                const deliveryData = deliveryResult.data.delivery || {};
+                if (!deliveryData.success) {
+                    throw new Error(deliveryData.error || "Twilio delivery failed (check Sandbox opt-in)");
+                }
+                
+                kioskState.deliveryData = deliveryData;
+                kioskState.workflowStatus = deliveryResult.data.status;
+                
+                // Add to delivery logs
+                kioskState.deliveryLogs.push({
+                    timestamp: new Date().toISOString(),
+                    type: 'whatsapp',
+                    status: 'queued',
+                    recipient: kioskState.parentPhone,
+                    messageSid: deliveryResult.data.delivery?.sid,
+                    mode: 'media'
+                });
+                
+                updateKioskStatus([
+                    '✅ WhatsApp delivery initiated',
+                    `Message SID: ${deliveryResult.data.delivery?.sid}`,
+                    `Recipient: ${kioskState.parentPhone}`,
+                    'Mode: Media attachment delivery'
+                ]);
+                
+                log(`Certificate submitted to Twilio. SID: ${deliveryResult.data.delivery?.sid}, Mode: media`);
+                showToast("Certificate submitted to Twilio!");
+                watchDelivery(deliveryData.sid,document.getElementById("kioskStatusContent"));
+                
+            } catch (e) {
+                log(`Integrated WhatsApp delivery error: ${e.message}`, 'error');
+                showToast("WhatsApp delivery failed", true);
+                updateKioskStatus(['❌ WhatsApp delivery failed', e.message]);
+            } finally {
+                setLoading('btnKioskWhatsApp', false, 'Send WhatsApp');
+            }
+        }
+
+        async function simulateKioskCompletion() {
+            if (missingStudent()) return;
+            if(!confirm('This demo saves simulated results for the selected student and requests real WhatsApp delivery to '+kioskState.parentPhone+'. Continue?'))return;
+            setLoading('btnKioskComplete', true, 'Simulate Completion');
+            log(`Running Integrated Complete Kiosk Workflow...`, 'sent');
+            updateKioskStatus([
+                '🚀 Starting integrated workflow simulation...',
+                'This will run: Session → Test → Profile → Certificate → WhatsApp',
+                'Using simulated answers for demo purposes'
+            ]);
+            
+            try {
+                const userId = parseInt(document.getElementById('studentSelect').value);
+                // Dynamically generate random simulated answers to show varied performance preview data
+                const options = ['A', 'B', 'C', 'D'];
+                const simulatedAnswers = Array.from({length: 5}, () => options[Math.floor(Math.random() * options.length)]);
+                
+                // Run complete integrated workflow
+                const result = await kioskAPI('/workflow/complete', 'POST', {
+                    user_id: userId,
+                    student_name: kioskState.studentName,
+                    parent_phone: kioskState.parentPhone,
+                    simulated_answers: simulatedAnswers,
+                    delivery_mode: "media"
+                });
+                
+                if (result.success) {
+                    const deliveryData = result.data.delivery || {};
+                    if (!deliveryData.success || !deliveryData.sid) {
+                        showToast("Workflow succeeded, but WhatsApp delivery failed: " + deliveryData.error, true);
+                        throw Error("WhatsApp delivery was not confirmed.");
+                    }
+                    // Update kiosk state with results
+                    kioskState.sessionId = result.data.session_id;
+                    kioskState.learningProfile = result.data.learning_profile;
+                    kioskState.certificateData = result.data.certificate;
+                    kioskState.deliveryData = result.data.delivery;
+                    kioskState.workflowStatus = result.data.final_status;
+                    
+                    // Add comprehensive log entry
+                    kioskState.deliveryLogs.push({
+                        timestamp: new Date().toISOString(),
+                        type: 'integrated_workflow',
+                        status: 'completed',
+                        session_id: result.data.session_id,
+                        execution_time: result.data.execution_time,
+                        student_name: result.data.student_name,
+                        learning_archetype: result.data.learning_profile.learning_archetype,
+                        certificate_url: result.data.certificate.download_url,
+                        whatsapp_sid: result.data.delivery?.sid
+                    });
+                    
+                    updateKioskStatus([
+                        '🎉 Integrated workflow completed successfully!',
+                        `✅ Session: ${result.data.session_id}`,
+                        `✅ Profile: ${result.data.learning_profile.learning_archetype}`,
+                        `✅ Certificate: ${result.data.certificate.file_name}`,
+                        `WhatsApp queued: ${result.data.delivery?.sid}`,
+                        `⏱️ Execution time: ${result.data.execution_time.toFixed(2)}s`
+                    ]);
+                    
+                    log('Simulation finished. Check delivery logs for status.');
+                    showToast("🎉 Complete Kiosk Workflow executed successfully!");
+                    
+                } else {
+                    throw new Error(result.data?.error || 'Workflow execution failed');
+                }
+                
+            } catch (e) {
+                log(`Integrated workflow simulation error: ${e.message}`, 'error');
+                showToast("Integrated workflow simulation failed", true);
+                updateKioskStatus(['❌ Integrated workflow failed', e.message, 'Check console for details']);
+            } finally {
+                setLoading('btnKioskComplete', false, 'Simulate Completion');
+            }
+        }
+
+        async function viewDeliveryLogs() {
+            setLoading('btnKioskLogs', true, 'View Logs');
+            log(`Fetching Integrated Delivery Logs...`, 'sent');
+            
+            try {
+                let allLogs = [...kioskState.deliveryLogs];
+                
+                // Fetch server-side logs if we have a session
+                if (kioskState.sessionId) {
+                    try {
+                        const serverLogs = await kioskAPI(`/session/${kioskState.sessionId}/delivery-logs`);
+                        if (serverLogs.success && serverLogs.data.logs) {
+                            // Merge server logs with local logs
+                            const serverLogEntries = serverLogs.data.logs.map(log => ({
+                                timestamp: log.created_at || new Date().toISOString(),
+                                type: 'server_delivery',
+                                status: log.status,
+                                recipient: log.to_number,
+                                messageSid: log.message_sid,
+                                mode: log.delivery_mode
+                            }));
+                            allLogs = [...serverLogEntries, ...allLogs];
+                        }
+                    } catch (serverError) {
+                        log(`Could not fetch server logs: ${serverError.message}`, 'error');
+                    }
+                }
+                
+                // Format logs for display
+                const logsContent = allLogs.length > 0 ? 
+                    allLogs.map((log, index) => {
+                        const timestamp = new Date(log.timestamp).toLocaleString();
+                        const details = [];
+                        if (log.recipient) details.push(`To: ${log.recipient}`);
+                        if (log.messageSid) details.push(`SID: ${log.messageSid}`);
+                        if (log.mode) details.push(`Mode: ${log.mode}`);
+                        if (log.execution_time) details.push(`Time: ${log.execution_time.toFixed(2)}s`);
+                        if (log.learning_archetype) details.push(`Archetype: ${log.learning_archetype}`);
+                        
+                        return `[${index + 1}] ${timestamp} | ${log.type?.toUpperCase() || 'UNKNOWN'}: ${log.status}${details.length > 0 ? ' | ' + details.join(', ') : ''}`;
+                    }).join('\n') : 
+                    'No delivery logs available. Complete some kiosk operations first.';
+                
+                updateKioskStatus([
+                    '📋 Delivery logs loaded', 
+                    `📊 Total entries: ${allLogs.length}`,
+                    `🔄 Local: ${kioskState.deliveryLogs.length}, Server: ${allLogs.length - kioskState.deliveryLogs.length}`
+                ]);
+                
+                log(`📋 INTEGRATED DELIVERY LOGS:\n${logsContent}`);
+                showToast(`📋 Loaded ${allLogs.length} delivery log entries`);
+                
+            } catch (e) {
+                log(`Integrated logs fetch error: ${e.message}`, 'error');
+                showToast("Failed to fetch delivery logs", true);
+                updateKioskStatus(['❌ Error fetching logs', e.message]);
+            } finally {
+                setLoading('btnKioskLogs', false, 'View Logs');
+            }
+        }
+
+        async function previewCertificates() {
+            setLoading('btnKioskPreview', true, 'Preview');
+            log(`Opening Integrated Certificate Preview...`, 'sent');
+            updateKioskStatus(['🔍 Fetching certificate previews...', '📄 Loading preview window...']);
+            
+            try {
+                if (kioskState.certificateData && kioskState.certificateData.download_url) {
+                    // Open generated certificate in new tab
+                    if(!window.open(kioskState.certificateData.download_url, '_blank'))throw Error('Preview blocked. Allow pop-ups to open the certificate.');
+                    
+                    updateKioskStatus([
+                        '📄 Certificate preview opened',
+                        `🔗 URL: ${kioskState.certificateData.download_url}`,
+                        `📁 File: ${kioskState.certificateData.file_name}`,
+                        `🔐 Access: ${kioskState.certificateData.access_level}`
+                    ]);
+                    
+                    log(`📄 INTEGRATED CERTIFICATE PREVIEW OPENED:\nFile: ${kioskState.certificateData.file_name}\nURL: ${kioskState.certificateData.download_url}\nAccess: ${kioskState.certificateData.access_level}`);
+                    showToast("📄 Certificate preview opened!");
+                    
+                } else if (kioskState.sessionId) {
+                    // Try to get session status to see if certificate exists
+                    try {
+                        const sessionStatus = await kioskAPI(`/session/${kioskState.sessionId}/status`);
+                        
+                        if (sessionStatus.has_certificate) {
+                            updateKioskStatus([
+                                '📄 Certificate available but not loaded',
+                                '💡 Generate certificate first or run complete workflow',
+                                `🔄 Session status: ${sessionStatus.workflow_status}`
+                            ]);
+                            
+                            log(`📄 Certificate exists for session ${kioskState.sessionId} but not loaded in current state`);
+                            showToast("📄 Certificate available - generate it first!", true);
+                        } else {
+                            updateKioskStatus([
+                                '📄 No certificate found for this session',
+                                '💡 Generate certificate first or run complete workflow',
+                                `🔄 Session status: ${sessionStatus.workflow_status}`
+                            ]);
+                            
+                            log(`📄 No certificate found for session ${kioskState.sessionId}`);
+                            showToast("📄 No certificate available - generate one first!", true);
+                        }
+                    } catch (statusError) {
+                        updateKioskStatus(['❌ Could not verify certificate status', statusError.message]);
+                        log(`Certificate status check failed: ${statusError.message}`, 'error');
+                    }
+                    
+                } else {
+                    // Show available certificate types for demo
+                    const certificateTypes = [
+                        { 
+                            type: 'Learning DNA Certificate', 
+                            description: 'Comprehensive learning profile with scores and recommendations',
+                            features: ['AI-generated profile', 'Score visualization', 'QR code access', 'Personalized recommendations']
+                        },
+                        { 
+                            type: 'Test Completion Certificate', 
+                            description: 'Basic completion verification',
+                            features: ['Test completion proof', 'Basic scores', 'Timestamp']
+                        }
+                    ];
+                    
+                    const certList = certificateTypes.map((cert, index) => 
+                        `${index + 1}. 📄 ${cert.type}\n   📝 ${cert.description}\n   ✨ Features: ${cert.features.join(', ')}`
+                    ).join('\n\n');
+                    
+                    updateKioskStatus([
+                        '📋 Available Certificate Types',
+                        `📊 ${certificateTypes.length} certificate templates available`,
+                        '💡 Run complete workflow to generate actual certificates'
+                    ]);
+                    
+                    log(`📋 AVAILABLE CERTIFICATE TYPES:\n\n${certList}`);
+                    showToast("📋 Certificate types displayed in console");
+                }
+                
+            } catch (e) {
+                log(`Integrated certificate preview error: ${e.message}`, 'error');
+                showToast("Certificate preview failed", true);
+                updateKioskStatus(['❌ Preview failed', e.message]);
+            } finally {
+                setLoading('btnKioskPreview', false, 'Preview');
+            }
+        }
+    </script>
+    <script src="/static/diagram.js?v=4"></script>
+    <script src="/static/commons.js?v=2"></script><script src="/static/operations.js?v=launch"></script>
+    <script src="/static/discovery.js?v=lumora1"></script>
+<script>
+const toolLinks = [...document.querySelectorAll('.jump a')];
+function highlightTool(){
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = atEnd ? toolLinks.at(-1) : toolLinks.filter(link => document.querySelector(link.hash).getBoundingClientRect().top <= (document.querySelector('.hubToolbar').offsetHeight + 25)).at(-1) || toolLinks[0];
+    for(const link of toolLinks) {
+        link.classList.toggle('active',link===current);
+        if(link===current) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+    }
+}
+addEventListener('scroll',highlightTool,{passive:true});
+addEventListener('resize',highlightTool);
+highlightTool();
+</script>
+<script type="module" src="/static/orbit.js?v=launch"></script></body>
+</html>
+
+
+
+
