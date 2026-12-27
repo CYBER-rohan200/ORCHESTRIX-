@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from twilio.request_validator import RequestValidator
 from twilio.rest import Client
 from twilio.http.http_client import TwilioHttpClient
@@ -23,6 +23,7 @@ from db import supabase
 
 router=APIRouter()
 DB=Path(__file__).resolve().parents[2]/'data'/'family.sqlite3'
+CLOUD = os.getenv('RENDER') == 'true'
 logger=logging.getLogger(__name__)
 status='Connecting'
 wake=threading.Event()
@@ -167,8 +168,20 @@ def answer(u,question):
     return (prefix+'\n'.join(dict.fromkeys('\n'.join(lines).splitlines())))[:1450]
 
 def school_route():
+    if CLOUD:
+        from whatsapp_service import LOCKED_WHATSAPP_TO
+        rows = supabase.table('school_whatsapp_route').select('enabled,valid').eq('id',1).execute().data
+        if not rows:
+            return LOCKED_WHATSAPP_TO, False, 0
+        return LOCKED_WHATSAPP_TO, rows[0]['enabled'], float(rows[0]['valid'])
     with store() as db:
         return db.execute('SELECT phone,enabled,valid FROM school_route WHERE singleton=1').fetchone()
+
+def disable_school():
+    if CLOUD:
+        supabase.table('school_whatsapp_route').update({'enabled':False}).eq('id',1).execute()
+    with store() as db:
+        db.execute('UPDATE school_route SET enabled=0')
 
 def school_phone():
     route=school_route()
@@ -236,6 +249,15 @@ def process(msg,client,number):
         return
     phone=sender.split(':')[1]
     body=(msg.body or '').strip()
+    if CLOUD:
+        from whatsapp_service import LOCKED_WHATSAPP_TO
+        if phone != LOCKED_WHATSAPP_TO:
+            return
+        receipt = supabase.table('school_whatsapp_receipts').upsert(
+            {'sid':msg.sid}, on_conflict='sid', ignore_duplicates=True
+        ).execute()
+        if not receipt.data:
+            return
     with store() as db:
         if not db.execute('INSERT OR IGNORE INTO processed VALUES(?,?)',(msg.sid,int(time.time()))).rowcount:
             return
@@ -247,19 +269,13 @@ def process(msg,client,number):
         if phone!=route[0] or not route[1] or msg.date_created.timestamp()<route[2]:
             notice('Needs review',mask+' · Restricted destination. No records sent.')
             return
-        if body.casefold() in {'stop','unsubscribe','cancel','quit','end'}:
-            with store() as db:
-                db.execute('UPDATE school_route SET enabled=0')
-            notice('WhatsApp',mask+' · School replies disabled.')
-            return
         try:
             body = body or voice_question(msg, client)
             if body is None:
                 client.messages.create(from_=number,to=sender,body='I could not transcribe that attachment. Please type your question.')
                 return
             if body.casefold() in {'stop','unsubscribe','cancel','quit','end'}:
-                with store() as db:
-                    db.execute('UPDATE school_route SET enabled=0')
+                disable_school()
                 notice('WhatsApp',mask+' · School replies disabled.')
                 return
             reply=roster_answer(body)
@@ -337,12 +353,29 @@ def listen(stop):
             wake.wait(30)
         wake.clear()
 
+def handle_inbound(message_sid, number):
+    try:
+        client = Client(os.environ['TWILIO_ACCOUNT_SID'], os.environ['TWILIO_AUTH_TOKEN'],
+                        http_client=TwilioHttpClient(timeout=8))
+        message = client.messages(message_sid).fetch()
+        process(message, client, number)
+    except Exception as exc:
+        logger.error('WhatsApp inbound failed: %s', type(exc).__name__)
+        notice('Needs review','WhatsApp inbound failed. Check Twilio and Supabase configuration.')
+
 @router.post('/whatsapp-webhook')
-async def incoming(request:Request):
+async def incoming(request:Request, background:BackgroundTasks):
     token=os.getenv('TWILIO_AUTH_TOKEN')
     url=os.getenv('PUBLIC_BASE_URL','').rstrip('/')+'/whatsapp-webhook'
-    if not token or not RequestValidator(token).validate(url,await request.form(),request.headers.get('X-Twilio-Signature','')):
+    form = await request.form()
+    if not token or not RequestValidator(token).validate(url,form,request.headers.get('X-Twilio-Signature','')):
         raise HTTPException(403,'Invalid Twilio signature')
+    number = 'whatsapp:' + os.getenv('TWILIO_WHATSAPP_NUMBER','').split(':')[-1]
+    sid = form.get('MessageSid','')
+    if (os.getenv('FAMILY_INBOX','on') == 'on' and form.get('To') == number
+            and form.get('AccountSid') == os.getenv('TWILIO_ACCOUNT_SID')
+            and re.fullmatch(r'(SM|MM)[a-fA-F0-9]{32}',sid)):
+        background.add_task(handle_inbound, sid, number)
     wake.set()
     return Response('<Response/>',media_type='application/xml')
 
@@ -351,7 +384,11 @@ def install(app):
     stop=threading.Event()
     @app.on_event('startup')
     def boot():
+        global status
         init()
+        if CLOUD:
+            status = 'Twilio webhook mode' if os.getenv('FAMILY_INBOX','on') == 'on' else 'Inbox disabled'
+            return
         threading.Thread(target=listen,args=(stop,),daemon=True).start()
     @app.on_event('shutdown')
     def close():
