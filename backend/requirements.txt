@@ -14,7 +14,6 @@ websockets
 # ML & Predictive Analytics
 scikit-learn
 numpy
-pandas
 scipy
 joblib
 
@@ -25,7 +24,6 @@ langchain-google-genai
 faiss-cpu
 
 # Voice Processing (STT/TTS)
-openai-whisper
 gtts
 edge-tts
 requests
@@ -42,17 +40,10 @@ pillow
 python-dateutil
 pydantic[email]
 httpx
-asyncio
-
-# Development/Testing
-pytest
-pytest-asyncio
-black
-isort
+python-jose[cryptography]
+passlib
+bcrypt<4.1
+jinja2
 
 reportlab
 google-genai
-sentence-transformers
-passlib[bcrypt]==1.7.4
-bcrypt==4.0.1
-python-jose[cryptography]

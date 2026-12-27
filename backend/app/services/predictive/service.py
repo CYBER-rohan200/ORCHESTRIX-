@@ -3,21 +3,16 @@ Predictive Analytics Service for Early Warning System
 ML models for dropout risk, academic struggle prediction, and intervention recommendations
 """
 
+from __future__ import annotations
 import json
 import logging
 import pickle
 import numpy as np
-import pandas as pd
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-
-from sklearn.ensemble import IsolationForest, RandomForestClassifier, GradientBoostingClassifier
-from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report, roc_auc_score
 
 from db import supabase
 from app.core.websockets.manager import manager, EventType
@@ -214,6 +209,11 @@ class PredictiveAnalyticsService:
         return X, y_dropout, y_struggle
 
     def _train_models(self):
+        from sklearn.ensemble import IsolationForest, RandomForestClassifier, GradientBoostingClassifier
+        from sklearn.metrics import roc_auc_score
+        from sklearn.model_selection import train_test_split
+        from sklearn.preprocessing import StandardScaler
+
         logger.info("Generating synthetic training data...")
         X, y_dropout, y_struggle = self._generate_synthetic_training_data(10000)
 

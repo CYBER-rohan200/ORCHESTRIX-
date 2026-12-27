@@ -4,12 +4,14 @@ Endpoints for voice message processing and TTS generation
 """
 
 import logging
+import os
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Query
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Query
 from pydantic import BaseModel
 
 from app.services.voice_whatsapp.service import voice_whatsapp_service, VoiceProvider, TTSProvider
+from app.api.students import require_admin
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +29,7 @@ class TTSRequest(BaseModel):
     voice: str = "default"
 
 
-@router.post("/process")
+@router.post("/process", dependencies=[Depends(require_admin)])
 async def process_voice_message(request: ProcessVoiceRequest):
     """Process incoming voice message from WhatsApp webhook"""
     try:
@@ -42,7 +44,7 @@ async def process_voice_message(request: ProcessVoiceRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/transcribe")
+@router.post("/transcribe", dependencies=[Depends(require_admin)])
 async def transcribe_audio(file: UploadFile = File(...)):
     """Transcribe an uploaded audio file"""
     try:
@@ -53,7 +55,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/tts")
+@router.post("/tts", dependencies=[Depends(require_admin)])
 async def generate_tts(request: TTSRequest):
     """Generate text-to-speech audio"""
     try:
@@ -79,5 +81,6 @@ async def voice_health():
     return {
         "stt_provider": voice_whatsapp_service.stt_provider.value,
         "tts_provider": voice_whatsapp_service.tts_provider.value,
-        "whisper_loaded": voice_whatsapp_service.whisper_model is not None
+        "whisper_loaded": False,
+        "stt_configured": bool(os.getenv("GROQ_API_KEY", "").strip()),
     }

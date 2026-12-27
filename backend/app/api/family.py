@@ -218,6 +218,18 @@ def roster_answer(question):
                 (f'\nSend “all students page {index+2}” for more.' if index+1<pages else ''))
     return 'Send “all students” for the roster or include a first name or student ID with your question about attendance, marks or progress.'
 
+def voice_question(msg, client):
+    if not int(getattr(msg, 'num_media', 0) or 0):
+        return ''
+    from asyncio import run
+    from app.services.voice_whatsapp.service import voice_whatsapp_service
+
+    for media in client.messages(msg.sid).media.list(limit=10):
+        if (media.content_type or '').startswith('audio/'):
+            url = 'https://api.twilio.com' + media.uri.removesuffix('.json')
+            return run(voice_whatsapp_service.transcribe_twilio_media(url))
+    return None
+
 def process(msg,client,number):
     sender=msg.from_ or ''
     if msg.direction!='inbound' or msg.to!=number or not re.fullmatch(r'whatsapp:\+[1-9]\d{7,14}',sender):
@@ -241,6 +253,15 @@ def process(msg,client,number):
             notice('WhatsApp',mask+' · School replies disabled.')
             return
         try:
+            body = body or voice_question(msg, client)
+            if body is None:
+                client.messages.create(from_=number,to=sender,body='I could not transcribe that attachment. Please type your question.')
+                return
+            if body.casefold() in {'stop','unsubscribe','cancel','quit','end'}:
+                with store() as db:
+                    db.execute('UPDATE school_route SET enabled=0')
+                notice('WhatsApp',mask+' · School replies disabled.')
+                return
             reply=roster_answer(body)
             if school_phone()!=phone:
                 return
@@ -257,6 +278,10 @@ def process(msg,client,number):
         notice('Needs review',mask+' · No verified pairing. No student information sent.')
         return
     try:
+        body = body or voice_question(msg, client)
+        if body is None:
+            client.messages.create(from_=number,to=sender,body='I could not transcribe that attachment. Please type your question.')
+            return
         if body.lower() in {'stop','unsubscribe','cancel','quit','end'}:
             with store() as db:
                 db.execute('DELETE FROM pairing WHERE phone=?',(phone,))

@@ -3,9 +3,10 @@ Voice WhatsApp Bot Service
 Handles voice messages via Whisper STT and TTS for voice replies
 """
 
-import asyncio
 import logging
+from asyncio import to_thread
 import os
+import re
 import tempfile
 import uuid
 from dataclasses import dataclass, asdict, field
@@ -13,8 +14,10 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 import requests
+import httpx
 from fastapi import UploadFile
 
 from db import supabase
@@ -23,6 +26,8 @@ from app.agents.ai_agent import generate_ai_response
 from whatsapp_service import send_whatsapp_media, send_whatsapp_message
 
 logger = logging.getLogger(__name__)
+MAX_AUDIO_BYTES = 24_000_000
+GROQ_TRANSCRIPTION_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 
 DATA_DIR = Path("data/voice_whatsapp")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -32,9 +37,7 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class VoiceProvider(str, Enum):
-    WHISPER_LOCAL = "whisper_local"
-    WHISPER_API = "whisper_api"
-    GOOGLE_STT = "google_stt"
+    GROQ = "groq"
 
 
 class TTSProvider(str, Enum):
@@ -60,22 +63,8 @@ class VoiceMessage:
 
 class VoiceWhatsAppService:
     def __init__(self):
-        self.stt_provider = VoiceProvider.WHISPER_LOCAL
+        self.stt_provider = VoiceProvider.GROQ
         self.tts_provider = TTSProvider.GTTS
-        self.whisper_model = None
-        self._init_models()
-
-    def _init_models(self):
-        try:
-            import whisper
-            self.whisper_model = whisper.load_model("base")
-            self.stt_provider = VoiceProvider.WHISPER_LOCAL
-            logger.info("Loaded local Whisper model")
-        except Exception as e:
-            logger.warning(f"Could not load local Whisper: {e}")
-            if os.getenv("OPENAI_API_KEY"):
-                self.stt_provider = VoiceProvider.WHISPER_API
-                logger.info("Will use Whisper API")
 
         if os.getenv("ELEVENLABS_API_KEY"):
             self.tts_provider = TTSProvider.ELEVENLABS
@@ -89,28 +78,29 @@ class VoiceWhatsAppService:
             if not user_id:
                 return {"success": False, "error": "User not found for phone number"}
 
-            audio_path = await self._download_twilio_media(media_url, message_sid)
-            if not audio_path:
-                return {"success": False, "error": "Failed to download audio"}
-
-            transcription = await self._transcribe_audio(audio_path)
+            with tempfile.TemporaryDirectory() as directory:
+                audio_path = await self._download_twilio_media(media_url, Path(directory))
+                if not audio_path:
+                    return {"success": False, "error": "Failed to download audio"}
+                transcription = await self._transcribe_audio(audio_path)
+                duration = await self._get_audio_duration(audio_path)
             if not transcription:
                 return {"success": False, "error": "Failed to transcribe audio"}
 
-            logger.info(f"Transcribed voice from {from_number}: {transcription[:100]}")
+            logger.info("Transcribed WhatsApp voice message")
 
             voice_msg = VoiceMessage(
                 id=str(uuid.uuid4()),
                 from_number=from_number,
                 user_id=user_id,
                 audio_url=media_url,
-                duration_seconds=await self._get_audio_duration(audio_path),
+                duration_seconds=duration,
                 transcription=transcription,
                 language="en"
             )
 
-            from main import graph
-            result = graph.invoke({"user_id": user_id, "message": transcription})
+            from app.graph import graph
+            result = await to_thread(graph.invoke, {"user_id": user_id, "message": transcription})
             response_text = result.get("response", "I'm sorry, I couldn't process that.")
 
             response_audio_path = await self._generate_voice_response(response_text, voice_msg.id)
@@ -126,9 +116,9 @@ class VoiceWhatsAppService:
             await self._save_voice_message(voice_msg)
 
             if response_audio_url:
-                await send_whatsapp_media(to=from_number, file_url=response_audio_url, message=response_text[:100])
+                await to_thread(send_whatsapp_media, to=from_number, file_url=response_audio_url, message=response_text[:100])
             else:
-                await send_whatsapp_message(to=from_number, message=response_text)
+                await to_thread(send_whatsapp_message, to=from_number, message=response_text)
 
             await manager.broadcast_to_student_rooms(
                 student_ids=[user_id],
@@ -167,46 +157,67 @@ class VoiceWhatsAppService:
             logger.error(f"Error looking up user by phone: {e}")
         return None
 
-    async def _download_twilio_media(self, media_url: str, message_sid: str) -> Optional[str]:
+    async def _download_twilio_media(self, media_url: str, directory: Path) -> Optional[str]:
+        account = os.getenv("TWILIO_ACCOUNT_SID", "")
+        token = os.getenv("TWILIO_AUTH_TOKEN", "")
+        url = urlsplit(media_url)
+        resource = rf"/2010-04-01/Accounts/{re.escape(account)}/Messages/(?:SM|MM)[a-fA-F0-9]{{32}}/Media/ME[a-fA-F0-9]{{32}}"
+        if not account or not token or url.scheme != "https" or url.netloc != "api.twilio.com" or not re.fullmatch(resource, url.path):
+            return None
         try:
-            auth = (os.getenv("TWILIO_ACCOUNT_SID"), os.getenv("TWILIO_AUTH_TOKEN"))
-            response = requests.get(media_url, auth=auth, timeout=30)
-            response.raise_for_status()
-
-            ext = ".ogg"
-            if "audio/mpeg" in response.headers.get("Content-Type", ""):
-                ext = ".mp3"
-            elif "audio/wav" in response.headers.get("Content-Type", ""):
-                ext = ".wav"
-
-            file_path = AUDIO_DIR / f"{message_sid}{ext}"
-            file_path.write_bytes(response.content)
-            return str(file_path)
-        except Exception as e:
-            logger.error(f"Failed to download Twilio media: {e}")
+            async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
+                async with client.stream("GET", media_url, auth=(account, token)) as response:
+                    response.raise_for_status()
+                    media_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+                    ext = {
+                        "audio/ogg": ".ogg", "audio/opus": ".ogg", "audio/mpeg": ".mp3",
+                        "audio/wav": ".wav", "audio/x-wav": ".wav", "audio/mp4": ".m4a",
+                        "audio/aac": ".m4a", "audio/webm": ".webm", "audio/flac": ".flac",
+                    }.get(media_type)
+                    if not ext:
+                        return None
+                    file_path = directory / f"voice{ext}"
+                    size = 0
+                    with file_path.open("wb") as destination:
+                        async for chunk in response.aiter_bytes(64 * 1024):
+                            size += len(chunk)
+                            if size > MAX_AUDIO_BYTES:
+                                return None
+                            destination.write(chunk)
+                    return str(file_path) if size else None
+        except (httpx.HTTPError, OSError) as exc:
+            logger.warning("Twilio audio download failed: %s", type(exc).__name__)
             return None
 
-    async def _transcribe_audio(self, audio_path: str) -> Optional[str]:
-        try:
-            if self.stt_provider == VoiceProvider.WHISPER_LOCAL and self.whisper_model:
-                loop = asyncio.get_event_loop()
-                result = await loop.run_in_executor(None, self.whisper_model.transcribe, audio_path)
-                return result.get("text", "").strip()
-            elif self.stt_provider == VoiceProvider.WHISPER_API:
-                return await self._transcribe_whisper_api(audio_path)
-        except Exception as e:
-            logger.error(f"Transcription failed: {e}")
-        return None
+    async def transcribe_twilio_media(self, media_url: str) -> Optional[str]:
+        with tempfile.TemporaryDirectory() as directory:
+            path = await self._download_twilio_media(media_url, Path(directory))
+            return await self._transcribe_audio(path) if path else None
 
-    async def _transcribe_whisper_api(self, audio_path: str) -> Optional[str]:
+    async def _transcribe_audio(self, audio_path: str) -> Optional[str]:
+        api_key = os.getenv("GROQ_API_KEY", "").strip()
+        if not api_key:
+            logger.warning("GROQ_API_KEY is missing; transcription is unavailable")
+            return None
         try:
-            import openai
-            client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-            with open(audio_path, "rb") as f:
-                transcript = client.audio.transcriptions.create(model="whisper-1", file=f, response_format="text")
-            return transcript.strip()
-        except Exception as e:
-            logger.error(f"Whisper API failed: {e}")
+            path = Path(audio_path)
+            if not 0 < path.stat().st_size <= MAX_AUDIO_BYTES:
+                return None
+            async with httpx.AsyncClient(timeout=45) as client:
+                with path.open("rb") as audio:
+                    response = await client.post(
+                        GROQ_TRANSCRIPTION_URL,
+                        headers={"Authorization": f"Bearer {api_key}"},
+                        files={"file": (path.name, audio)},
+                        data={
+                            "model": os.getenv("GROQ_TRANSCRIPTION_MODEL", "whisper-large-v3-turbo"),
+                            "response_format": "json",
+                        },
+                    )
+            response.raise_for_status()
+            return response.json()["text"].strip() or None
+        except (httpx.HTTPError, OSError, ValueError, KeyError, AttributeError) as exc:
+            logger.warning("Groq transcription failed: %s", type(exc).__name__)
         return None
 
     async def _generate_voice_response(self, text: str, message_id: str) -> Optional[str]:
@@ -250,7 +261,7 @@ class VoiceWhatsAppService:
             url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
             headers = {"Accept": "audio/mpeg", "Content-Type": "application/json", "xi-api-key": api_key}
             data = {"text": text, "model_id": "eleven_monolingual_v1", "voice_settings": {"stability": 0.5, "similarity_boost": 0.5}}
-            response = requests.post(url, json=data, headers=headers)
+            response = await to_thread(requests.post, url, json=data, headers=headers, timeout=30)
             response.raise_for_status()
             file_path = AUDIO_DIR / f"response_{message_id}.mp3"
             file_path.write_bytes(response.content)
@@ -287,13 +298,23 @@ class VoiceWhatsAppService:
             logger.error(f"Failed to save voice message: {e}")
 
     async def transcribe_uploaded_file(self, file: UploadFile) -> Dict[str, Any]:
+        ext = Path(file.filename or "").suffix.lower()
+        if ext not in {".wav", ".ogg", ".mp3", ".webm", ".flac", ".mp4", ".mpeg", ".mpga", ".m4a"}:
+            return {"success": False, "error": "Unsupported audio format"}
         try:
-            ext = Path(file.filename).suffix or ".wav"
-            file_path = AUDIO_DIR / f"upload_{uuid.uuid4()}{ext}"
-            content = await file.read()
-            file_path.write_bytes(content)
-            transcription = await self._transcribe_audio(str(file_path))
-            return {"success": True, "transcription": transcription, "duration": await self._get_audio_duration(str(file_path))}
+            with tempfile.TemporaryDirectory() as directory:
+                file_path = Path(directory) / f"upload{ext}"
+                size = 0
+                with file_path.open("wb") as destination:
+                    while chunk := await file.read(64 * 1024):
+                        size += len(chunk)
+                        if size > MAX_AUDIO_BYTES:
+                            return {"success": False, "error": "Audio exceeds 24 MB"}
+                        destination.write(chunk)
+                transcription = await self._transcribe_audio(str(file_path))
+                if not transcription:
+                    return {"success": False, "error": "Audio could not be transcribed"}
+                return {"success": True, "transcription": transcription, "duration": await self._get_audio_duration(str(file_path))}
         except Exception as e:
             logger.error(f"Upload transcription failed: {e}")
             return {"success": False, "error": str(e)}

@@ -6,10 +6,11 @@ Endpoints for asking curriculum questions with personalized answers
 import logging
 from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.services.rag.service import curriculum_rag_service, CurriculumAnswer
+from app.api.students import require_admin
 
 logger = logging.getLogger(__name__)
 
@@ -54,8 +55,8 @@ async def ask_curriculum_question_get(student_id: int = Query(...), question: st
         return AnswerResponse(success=False, error=str(e))
 
 
-@router.post("/documents/add")
-async def add_curriculum_document(request: AddDocumentRequest):
+@router.post("/documents/add", dependencies=[Depends(require_admin)])
+def add_curriculum_document(request: AddDocumentRequest):
     """Add a new curriculum document to the knowledge base"""
     try:
         success = curriculum_rag_service.add_curriculum_document(request.file_path, request.content)
@@ -81,12 +82,11 @@ async def get_curriculum_stats():
         return {"success": False, "error": str(e)}
 
 
-@router.post("/rebuild")
-async def rebuild_vectorstore():
+@router.post("/rebuild", dependencies=[Depends(require_admin)])
+def rebuild_vectorstore():
     """Rebuild the vectorstore from curriculum documents (admin only)"""
     try:
-        # Force recreation
-        curriculum_rag_service._create_vectorstore()
+        curriculum_rag_service.rebuild_vectorstore()
         return {"success": True, "message": "Vectorstore rebuilt successfully"}
     except Exception as e:
         logger.exception("Error rebuilding vectorstore")

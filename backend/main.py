@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -25,7 +26,7 @@ from app.api.admissions_kiosk import router as kiosk_router
 from app.api.auth import router as auth_router
 from app.api.students import router as student_router
 from app.api.hub import router as hub_router
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from app.core.websockets.router import router as websocket_router
 from app.services.predictive.router import router as predictive_router
 from app.services.rag.router import router as curriculum_router
@@ -47,7 +48,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+frontend_dir = Path(__file__).resolve().parent.parent / "frontend" / "public" / "static"
+frontend_url = os.getenv("FRONTEND_URL", "").rstrip("/")
+if not frontend_url and frontend_dir.is_dir():
+    app.mount("/static", StaticFiles(directory=frontend_dir), name="static")
 app.mount("/pdfs", StaticFiles(directory="pdfs"), name="pdfs")
 app.mount("/audio", StaticFiles(directory="data/voice_whatsapp/audio"), name="audio")
 
@@ -66,9 +70,13 @@ app.include_router(ar_dna_router)
 @app.head("/")
 @app.get("/")
 def read_root():
-    from fastapi.responses import FileResponse
-    return FileResponse("static/login.html")
+    if frontend_url:
+        return RedirectResponse(frontend_url)
+    if frontend_dir.is_dir():
+        return FileResponse(frontend_dir / "login.html")
+    return {"service": "ORCHESTRIX API"}
 
+@app.get("/health")
 @app.post("/health")
 def health_check():
     return {"message": "API working", "services": {

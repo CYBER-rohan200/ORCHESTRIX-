@@ -8,19 +8,20 @@ __pycache__/
 .mypy_cache/
 .coverage
 .DS_Store
-data/*.sqlite3
-data/*.log
-data/voice_whatsapp/audio/*
+**/data/*.sqlite3*
+**/data/*.log
+**/data/voice_whatsapp/audio/*
 pdfs/*.pdf
 *.log
 ngrok.log
 test.pdf
 test.txt
-vectorstore/*
-!vectorstore/.gitkeep
+**/vectorstore/*
+!**/vectorstore/.gitkeep
 .claude/
 .codex/
 node_modules/
+.vercel/
 
 pdfs/
 !pdfs/.gitkeep

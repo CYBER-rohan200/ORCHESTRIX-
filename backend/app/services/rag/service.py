@@ -6,17 +6,15 @@ Provides personalized curriculum answers based on student's Learning DNA profile
 import json
 import logging
 import os
-import pickle
+from threading import Lock
 from dataclasses import dataclass, asdict
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import numpy as np
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_core.embeddings import Embeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -34,33 +32,7 @@ CURRICULUM_DIR = Path("pdfs/curriculum")
 CURRICULUM_DIR.mkdir(parents=True, exist_ok=True)
 
 
-class GoogleGenAIEmbeddings(Embeddings):
-    """LangChain-compatible embeddings wrapper using sentence-transformers (local)."""
-
-    def __init__(self, model: str = "all-MiniLM-L6-v2", api_key: Optional[str] = None):
-        """Initialize with a local sentence-transformers model (no API key needed)."""
-        try:
-            from sentence_transformers import SentenceTransformer
-            self._model = SentenceTransformer(model)
-        except ImportError:
-            self._model = None
-        self._model_name = model
-
-    def _call_api(self, texts: List[str]) -> List[List[float]]:
-        if self._model is None:
-            return [[0.0] * 384 for _ in texts]
-        try:
-            embeddings = self._model.encode(texts)
-            return [list(emb) for emb in embeddings]
-        except Exception as e:
-            print(f"Embedding model error: {e}")
-            return [[0.0] * 384 for _ in texts]
-
-    def embed_documents(self, texts: List[str]) -> List[List[float]]:
-        return self._call_api(texts)
-
-    def embed_query(self, text: str) -> List[float]:
-        return self._call_api([text])[0]
+INDEX_DIR = VECTOR_DIR / "gemini-embedding-001"
 
 
 @dataclass
@@ -95,7 +67,13 @@ class CurriculumRAGService:
         self.llm = None
         self.qa_chain = None
         self._initialized = False
-        self._init_models()
+        self._initialization_lock = Lock()
+
+    def _ensure_initialized(self):
+        with self._initialization_lock:
+            if not self._initialized:
+                self._init_models()
+            return self._initialized
 
     def _init_models(self):
         try:
@@ -104,9 +82,9 @@ class CurriculumRAGService:
                 logger.warning("GEMINI_API_KEY not set, RAG service will use fallback")
                 return
 
-            self.embeddings = GoogleGenAIEmbeddings(
-                model="all-MiniLM-L6-v2",
-                api_key=None
+            self.embeddings = GoogleGenerativeAIEmbeddings(
+                model="models/gemini-embedding-001",
+                google_api_key=api_key,
             )
 
             self.llm = ChatGoogleGenerativeAI(
@@ -124,7 +102,7 @@ class CurriculumRAGService:
             logger.error(f"Failed to initialize RAG service: {e}")
 
     def _load_or_create_vectorstore(self):
-        index_path = VECTOR_DIR / "faiss_index"
+        index_path = INDEX_DIR
 
         if index_path.exists():
             try:
@@ -160,7 +138,7 @@ class CurriculumRAGService:
         logger.info(f"Created {len(chunks)} chunks from {len(documents)} documents")
 
         self.vectorstore = FAISS.from_documents(chunks, self.embeddings)
-        self.vectorstore.save_local(str(VECTOR_DIR / "faiss_index"))
+        self.vectorstore.save_local(str(INDEX_DIR))
         logger.info("Curriculum vectorstore created and saved")
 
     def _load_curriculum_documents(self) -> List[Document]:
@@ -201,6 +179,8 @@ class CurriculumRAGService:
         return documents
 
     def add_curriculum_document(self, file_path: str, content: Optional[str] = None) -> bool:
+        if not self._ensure_initialized():
+            return False
         try:
             if not self.vectorstore:
                 self._create_vectorstore()
@@ -208,7 +188,9 @@ class CurriculumRAGService:
             if content:
                 doc = Document(page_content=content, metadata={"source": file_path, "type": "manual"})
             else:
-                path = Path(file_path)
+                path = Path(file_path).resolve()
+                if not path.is_relative_to(CURRICULUM_DIR.resolve()) or path.suffix.lower() not in {".pdf", ".txt", ".md"}:
+                    return False
                 if path.suffix == ".pdf":
                     import fitz
                     doc = fitz.open(path)
@@ -224,13 +206,18 @@ class CurriculumRAGService:
             text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
             chunks = text_splitter.split_documents([doc])
             self.vectorstore.add_documents(chunks)
-            self.vectorstore.save_local(str(VECTOR_DIR / "faiss_index"))
+            self.vectorstore.save_local(str(INDEX_DIR))
             logger.info(f"Added {len(chunks)} chunks from {file_path}")
             return True
 
         except Exception as e:
             logger.error(f"Failed to add curriculum document: {e}")
             return False
+
+    def rebuild_vectorstore(self):
+        if not self._ensure_initialized():
+            raise RuntimeError("Curriculum retrieval is unavailable")
+        self._create_vectorstore()
 
     def _get_student_profile(self, student_id: int) -> Optional[Dict[str, Any]]:
         try:
@@ -294,14 +281,14 @@ FORMAT YOUR RESPONSE AS JSON:
 """
 
     def answer_question(self, student_id: int, question: str) -> CurriculumAnswer:
-        if not self._initialized:
+        if not self._ensure_initialized():
             return self._fallback_answer(student_id, question)
 
         try:
             profile = self._get_student_profile(student_id) or {}
 
             retriever = self.vectorstore.as_retriever(search_kwargs={"k": 5})
-            docs = retriever.get_relevant_documents(question)
+            docs = retriever.invoke(question)
 
             context = "\n\n".join([f"[Source: {d.metadata.get('source', 'unknown')}] {d.page_content}" for d in docs])
 
@@ -370,7 +357,7 @@ FORMAT YOUR RESPONSE AS JSON:
         try:
             return {
                 "status": "ready",
-                "index_path": str(VECTOR_DIR / "faiss_index"),
+                "index_path": str(INDEX_DIR),
                 "embedding_model": "text-embedding-004",
                 "llm_model": "gemini-2.5-flash"
             }
